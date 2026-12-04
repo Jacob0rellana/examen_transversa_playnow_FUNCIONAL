@@ -1,4 +1,4 @@
-package cl.duoc.playnow.examen_final;
+package cl.duoc.playnow.examen_final.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
