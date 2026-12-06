@@ -11,10 +11,10 @@ public interface CostoMantencion {
      *
      * @return true si tiene estacionamiento asignado
      */
-    boolean tieneEstacionamientoAsignado();
+    /**boolean tieneEstacionamientoAsignado();
 
     /**
      * Asigna un estacionamiento a la vivienda.
      */
-    void asignarEstacionamiento();
+    /**void asignarEstacionamiento();
 }

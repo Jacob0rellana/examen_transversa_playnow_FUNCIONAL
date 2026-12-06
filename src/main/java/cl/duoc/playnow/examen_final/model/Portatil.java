@@ -1,50 +1,59 @@
 package cl.duoc.playnow.examen_final.model;
 
+import java.time.LocalDate;
+
 /**
- * Casa gestionada por la administradora.
- * Costo de arriendo: base $250.000; si cuenta con patio, recargo del 10%.
+ * Consola portatil gestionada por el local.
+ * Costo de mantencion: base $70.000; si se puede conectar a una tv, se le añade al costo base: $20.000.
  */
 public class Portatil extends Consola {
 
-    private static final double COSTO_BASE = 250000;
-    private static final double RECARGO_PATIO = 0.10;
+    private static final double COSTO_BASE = 70000;
+    private static final double COSTO_ANIADIDO_POR_C_TV = 20000;
 
-    private boolean tienePatio;
+    private boolean seConectaTv;
+    private String estadoBateria;
+    private String estadoPantalla;
 
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    public Portatil(int id, String tipo, String codigo, double superficie, double habitacion, boolean tienepatio) {
+    public Portatil() {
     }
 
-    public Portatil(String codigo, double superficie, int habitaciones, boolean tienePatio) {
-        super(codigo, superficie, habitaciones);
-        setTienePatio(tienePatio);
+    public Portatil(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estado, boolean seConectaTv, String estadoBateria, String estadoPantalla) {
+        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estado);
+        this.seConectaTv = seConectaTv;
+        this.estadoBateria = estadoBateria;
+        this.estadoPantalla = estadoPantalla;
     }
 
-    public Portatil(int id, String codigo, double superficie, int habitaciones, boolean tienePatio) {
-        super(id, codigo, superficie, habitaciones);
-        setTienePatio(tienePatio);
+    public boolean isSeConectaTv() {
+        return seConectaTv;
     }
 
-    public boolean isTienePatio() {
-        return tienePatio;
+    public void setSeConectaTv(boolean seConectaTv) {
+        this.seConectaTv = seConectaTv;
     }
 
-    public void setTienePatio(boolean tienePatio) {
-        this.tienePatio = tienePatio;
-    }
+    public String getEstadoBateria() { return estadoBateria; }
+
+    public void setEstadoBateria(String estadoBateria) { this.estadoBateria = estadoBateria; }
+
+    public String getEstadoPantalla() { return estadoPantalla; }
+
+    public void setEstadoPantalla(String estadoPantalla) { this.estadoPantalla = estadoPantalla; }
 
     @Override
-    public double calcularCostoArriendo() {
-        if (tienePatio) {
-            return COSTO_BASE + COSTO_BASE * RECARGO_PATIO;
+    public double calcularCostoMantencion() {
+        if (seConectaTv) {
+            return COSTO_BASE + COSTO_ANIADIDO_POR_C_TV;
         }
         return COSTO_BASE;
     }
 
     @Override
     public String getTipo() {
-        return "Casa";
+        return "Portatil";
     }
 }

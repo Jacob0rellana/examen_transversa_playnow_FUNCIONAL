@@ -1,74 +1,58 @@
 package cl.duoc.playnow.examen_final.model;
 
+import java.time.LocalDate;
+
 /**
- * Departamento gestionado por la administradora. Participa en el servicio de estacionamiento.
- * Costo de arriendo: base $180.000; si el gasto común no está al día, recargo del 15%.
+ * Consola de mesa gestionada por el local. Participa en el servicio de mantencion.
+ * Costo de mantencion: base $50.000; si esta cuenta con lector de disco se le añade $9.000 al costo base.
  */
 public class Mesa extends Consola implements CostoMantencion {
 
-    private static final double COSTO_BASE = 180000;
-    private static final double RECARGO_GASTO_COMUN_PENDIENTE = 0.15;
+    private static final double COSTO_BASE = 50000;
+    private static final double COSTO_ANIADIDO_POR_L_DISCO = 9000;
 
-    private int piso;
-    private boolean gastoComunAlDia;
-    private boolean estacionamientoAsignado;
+    private int cantidadControles;
+    private boolean lectorDisco;
 
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    public Mesa(int id, String tipo, String codigo, double superficie, double habitacion, int piso, boolean gasto_comun, boolean estacionamiento_asignado) {
+    public Mesa() {
     }
 
-    public Mesa(String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
-        super(codigo, superficie, habitaciones);
-        setPiso(piso);
-        setGastoComunAlDia(gastoComunAlDia);
-        this.estacionamientoAsignado = false;
+    public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estado, int cantidadControles, boolean lectorDisco) {
+        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estado);
+        this.cantidadControles = cantidadControles;
+        this.lectorDisco = lectorDisco;
     }
 
-    public Mesa(int id, String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
-        super(id, codigo, superficie, habitaciones);
-        setPiso(piso);
-        setGastoComunAlDia(gastoComunAlDia);
-        this.estacionamientoAsignado = false;
+
+    public int getCantidadControles() {
+        return cantidadControles;
     }
 
-    public int getPiso() {
-        return piso;
+    public void setCantidadControles(int cantidadControles) {
+        this.cantidadControles = cantidadControles;
     }
 
-    public void setPiso(int piso) {
-        this.piso = piso;
+    public boolean isLectorDisco() {
+        return lectorDisco;
     }
 
-    public boolean isGastoComunAlDia() {
-        return gastoComunAlDia;
-    }
-
-    public void setGastoComunAlDia(boolean gastoComunAlDia) {
-        this.gastoComunAlDia = gastoComunAlDia;
+    public void setLectorDisco(boolean lectorDisco) {
+        this.lectorDisco = lectorDisco;
     }
 
     @Override
-    public boolean tieneEstacionamientoAsignado() {
-        return estacionamientoAsignado;
-    }
-
-    @Override
-    public void asignarEstacionamiento() {
-        this.estacionamientoAsignado = true;
-    }
-
-    @Override
-    public double calcularCostoArriendo() {
-        if (gastoComunAlDia) {
-            return COSTO_BASE;
+    public double calcularCostoMantencion() {
+        if (lectorDisco) {
+            return COSTO_BASE + COSTO_ANIADIDO_POR_L_DISCO;
         }
-        return COSTO_BASE + COSTO_BASE * RECARGO_GASTO_COMUN_PENDIENTE;
+        return COSTO_BASE;
     }
 
     @Override
     public String getTipo() {
-        return "Departamento";
+        return "Mesa";
     }
 }

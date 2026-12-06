@@ -1,10 +1,5 @@
 package cl.duoc.playnow.examen_final.controller;
 
-
-import cl.duoc.inmobiliaria.model.Casa;
-import cl.duoc.inmobiliaria.model.Departamento;
-import cl.duoc.inmobiliaria.model.Vivienda;
-import cl.duoc.inmobiliaria.repository.ViviendaRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -12,9 +7,8 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.sql.SQLException;
-import java.sql.Types;
 
-public class ViviendaController {
+public class ConsolaController {
     @FXML private TextField textFieldId;
     @FXML private TextField textFieldCodigo;
     @FXML private Label labelId;

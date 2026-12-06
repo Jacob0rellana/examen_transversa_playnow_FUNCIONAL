@@ -79,7 +79,7 @@
                 <executions>
                     <execution>
                         <!-- Default configuration for running with: mvn clean javafx:run -->
-                        <id>default-cli</id>
+                        <idConsola>default-cli</idConsola>
                         <configuration>
                             <mainClass>cl.duoc.playnow.examen_final/cl.duoc.playnow.examen_final.App
                             </mainClass>
