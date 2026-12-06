@@ -5,7 +5,7 @@ import java.time.LocalDate;
     /**
      * Representa a cualquier dueño de una consola registrada por el local.
      */
-    public abstract class Duenio {
+    public class Duenio{
         protected int rut;
         protected String nombreCompleto;
         protected int telefono;
@@ -13,8 +13,6 @@ import java.time.LocalDate;
         /**
          * Constructor sin parámetros, requerido para reconstruir objetos.
          */
-        protected Duenio() {
-        }
 
     public Duenio(int rut, String nombreCompleto, int telefono, LocalDate fecha_nacimiento) {
             this.rut = rut;

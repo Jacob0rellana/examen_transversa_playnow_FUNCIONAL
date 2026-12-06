@@ -7,7 +7,7 @@ import java.time.LocalDate;
  * Define los datos comunes y delega en cada tipo de consola el cálculo del
  * costo de mantencion.
  */
-public abstract class Consola extends Duenio{
+public abstract class Consola{
     protected int idConsola;
     protected String codigoFabrica;
     protected String marca;
@@ -124,9 +124,9 @@ public abstract class Consola extends Duenio{
      *
      * @return costo de la mantencion en pesos
      */
-    public abstract double calcularCostoMantencion();
+    public abstract double calcularCosto();
 
-    public double getCosto(){ return calcularCostoMantencion();
+    public double getCosto(){ return calcularCosto();
     }
     /**
      * Retorna el nombre del tipo de consola (por ejemplo, "Mesa" o "Portatil").

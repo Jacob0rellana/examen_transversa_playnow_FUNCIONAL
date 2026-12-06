@@ -1,5 +1,8 @@
 package cl.duoc.playnow.examen_final.controller;
 
+import cl.duoc.playnow.examen_final.model.Consola;
+import cl.duoc.playnow.examen_final.model.Portatil;
+import cl.duoc.playnow.examen_final.repository.PlayNowRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -26,38 +29,40 @@ public class ConsolaController {
     @FXML private TextField textFieldHabitaciones;
     @FXML private TextField textFieldPiso;
     @FXML private CheckBox checkBoxGastoComun;
-    @FXML private CheckBox checkBoxEstacionamiento;
+    @FXML private CheckBox checkBoxseConectaTv;
     @FXML private CheckBox checkBoxPatio;
     @FXML private Button buttonGuardar;
     @FXML private Button buttonBuscar;
     @FXML private Button buttonModificar;
     @FXML private Button buttonEliminar;
-    @FXML private TableView<Vivienda> tableViewViviendas;
-    @FXML private TableColumn<Vivienda,Integer> tableColumnId;
-    @FXML private TableColumn<Vivienda,String> tableColumnCodigo;
-    @FXML private TableColumn<Vivienda,String> tableColumnTipo;
-    @FXML private TableColumn<Vivienda,Double> tableColumnSuperficie;
-    @FXML private TableColumn<Vivienda,Integer> tableColumnHabitaciones;
-    @FXML private TableColumn<Vivienda,Double> tableColumnCosto;
+    @FXML private TableView<Consola> tableViewViviendas;
+    @FXML private TableColumn<Consola,Integer> tableColumnId;
+    @FXML private TableColumn<Consola,String> tableColumnCodigo;
+    @FXML private TableColumn<Consola,String> tableColumnTipo;
+    @FXML private TableColumn<Consola,Double> tableColumnSuperficie;
+    @FXML private TableColumn<Consola,Integer> tableColumnHabitaciones;
+    @FXML private TableColumn<Consola,Double> tableColumnCosto;
 
     @FXML
     private void initialize() {
         /*algo por aquí?*/
         cargarTabla();
         /* ↑ ↑ ↑ ↑ ↑ ↑ ↑ */
-        comboBoxTipo.getItems().setAll("Departamento","Casa");
+        comboBoxTipo.getItems().setAll("Portatil","Mesa", "Anclada Piso");
         comboBoxTipo.setOnAction(e -> {
             String tipo = comboBoxTipo.getValue();
-            if ("Departamento".equals(tipo)) {
+            if ("Portatil".equals(tipo)) {
                 habilitarCampos(true);
-            } else if ("Casa".equals(tipo)) {
+            } else if ("Mesa".equals(tipo)) {
                 habilitarCampos(false);
-            }
+            } else if ("Anclada Piso".equals(tipo)) {
+            habilitarCampos(false);
+        }
         });
     }
 
     @FXML
-    private void guardarVivienda() {
+    private void guardarConsola() {
         try {
             String tipo = comboBoxTipo.getValue();
             if (tipo == null || tipo.isEmpty()) {
@@ -65,25 +70,25 @@ public class ConsolaController {
                 return;
             }
 
-            Vivienda v;
+            Consola c;
             //int id = Integer.parseInt(textFieldId.getText());
             String codigo = textFieldCodigo.getText();
             double superficie = Double.parseDouble(textFieldSuperficie.getText());
             int habitaciones = Integer.parseInt(textFieldHabitaciones.getText());
 
-            if ("Departamento".equals(tipo)) {
+            if ("Portatil".equals(tipo)) {
                 int piso = Integer.parseInt(textFieldPiso.getText());
                 boolean gastoComun = checkBoxGastoComun.isSelected();
-                boolean estacionamiento = checkBoxEstacionamiento.isSelected();
-                v = new Departamento(codigo,superficie,habitaciones,piso,gastoComun);
-                if (estacionamiento)
-                    ((Departamento) v).asignarEstacionamiento();
+                boolean seConectaTv = checkBoxseConectaTv.isSelected();
+                c = new Portatil(codigo,superficie,habitaciones,piso,gastoComun);
+                if (seConectaTv)
+                    ((Portatil) c).calcularCostoMantencion();
             } else {
                 boolean patio = checkBoxPatio.isSelected();
                 v = new Casa(codigo,superficie,habitaciones,patio);
             }
             /* ↓ Inicio de tu código ↓ */
-            boolean resp = new ViviendaRepository().agregarVivienda(v);
+            boolean resp = new PlayNowRepository().agregarConsola(c);
             if (resp){
                 mostrarMensaje("Vivienda agregada!");
                 limpiar();

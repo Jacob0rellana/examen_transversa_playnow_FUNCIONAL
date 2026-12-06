@@ -5,16 +5,8 @@ package cl.duoc.playnow.examen_final.model;
  * estacionamiento de la administradora.
  */
 public interface CostoMantencion {
-
     /**
-     * Indica si la vivienda tiene un estacionamiento asignado.
-     *
-     * @return true si tiene estacionamiento asignado
+     * Calcula el precio de mantencion.
      */
-    /**boolean tieneEstacionamientoAsignado();
-
-    /**
-     * Asigna un estacionamiento a la vivienda.
-     */
-    /**void asignarEstacionamiento();
+    double calcularCostoMantencion();
 }

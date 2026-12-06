@@ -1,12 +1,13 @@
 package cl.duoc.playnow.examen_final.model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
  * Consola portatil gestionada por el local.
  * Costo de mantencion: base $70.000; si se puede conectar a una tv, se le añade al costo base: $20.000.
  */
-public class Portatil extends Consola {
+public class Portatil extends Consola implements CostoMantencion{
 
     private static final double COSTO_BASE = 70000;
     private static final double COSTO_ANIADIDO_POR_C_TV = 20000;
@@ -45,7 +46,7 @@ public class Portatil extends Consola {
     public void setEstadoPantalla(String estadoPantalla) { this.estadoPantalla = estadoPantalla; }
 
     @Override
-    public double calcularCostoMantencion() {
+    public double calcularCosto() {
         if (seConectaTv) {
             return COSTO_BASE + COSTO_ANIADIDO_POR_C_TV;
         }
@@ -55,5 +56,10 @@ public class Portatil extends Consola {
     @Override
     public String getTipo() {
         return "Portatil";
+    }
+
+    @Override
+    public double calcularCostoMantencion() {
+        return this.calcularCosto();
     }
 }

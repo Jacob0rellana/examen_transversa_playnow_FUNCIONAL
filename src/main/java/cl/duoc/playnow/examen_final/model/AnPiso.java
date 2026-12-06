@@ -32,7 +32,7 @@ public class AnPiso extends Consola implements CostoMantencion {
     }
 
     @Override
-        public double calcularCostoMantencion() {
+        public double calcularCosto() {
         return COSTO_BASE;
         }
 
@@ -41,4 +41,8 @@ public class AnPiso extends Consola implements CostoMantencion {
             return "Anclada al piso";
         }
 
+    @Override
+    public double calcularCostoMantencion() {
+        return calcularCosto();
+    }
 }

@@ -44,7 +44,7 @@ public class Mesa extends Consola implements CostoMantencion {
     }
 
     @Override
-    public double calcularCostoMantencion() {
+    public double calcularCosto() {
         if (lectorDisco) {
             return COSTO_BASE + COSTO_ANIADIDO_POR_L_DISCO;
         }
@@ -54,5 +54,10 @@ public class Mesa extends Consola implements CostoMantencion {
     @Override
     public String getTipo() {
         return "Mesa";
+    }
+
+    @Override
+    public double calcularCostoMantencion() {
+        return this.calcularCosto();
     }
 }
