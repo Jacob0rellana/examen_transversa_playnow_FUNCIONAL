@@ -68,8 +68,6 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>8</source>
-                    <target>8</target>
                 </configuration>
             </plugin>
             <plugin>
@@ -79,7 +77,7 @@
                 <executions>
                     <execution>
                         <!-- Default configuration for running with: mvn clean javafx:run -->
-                        <idConsola>default-cli</idConsola>
+                        <id>default-cli</id>
                         <configuration>
                             <mainClass>cl.duoc.playnow.examen_final/cl.duoc.playnow.examen_final.App
                             </mainClass>
