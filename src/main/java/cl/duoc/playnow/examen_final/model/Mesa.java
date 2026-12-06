@@ -4,7 +4,7 @@ package cl.duoc.playnow.examen_final.model;
  * Departamento gestionado por la administradora. Participa en el servicio de estacionamiento.
  * Costo de arriendo: base $180.000; si el gasto común no está al día, recargo del 15%.
  */
-public class Departamento extends Vivienda implements ConEstacionamiento {
+public class Mesa extends Consola implements CostoMantencion {
 
     private static final double COSTO_BASE = 180000;
     private static final double RECARGO_GASTO_COMUN_PENDIENTE = 0.15;
@@ -16,17 +16,17 @@ public class Departamento extends Vivienda implements ConEstacionamiento {
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    public Departamento(int id, String tipo, String codigo, double superficie, double habitacion, int piso, boolean gasto_comun, boolean estacionamiento_asignado) {
+    public Mesa(int id, String tipo, String codigo, double superficie, double habitacion, int piso, boolean gasto_comun, boolean estacionamiento_asignado) {
     }
 
-    public Departamento(String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
+    public Mesa(String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
         super(codigo, superficie, habitaciones);
         setPiso(piso);
         setGastoComunAlDia(gastoComunAlDia);
         this.estacionamientoAsignado = false;
     }
 
-    public Departamento(int id, String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
+    public Mesa(int id, String codigo, double superficie, int habitaciones, int piso, boolean gastoComunAlDia) {
         super(id, codigo, superficie, habitaciones);
         setPiso(piso);
         setGastoComunAlDia(gastoComunAlDia);

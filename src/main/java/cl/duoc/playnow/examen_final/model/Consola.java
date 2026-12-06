@@ -5,7 +5,7 @@ package cl.duoc.playnow.examen_final.model;
  * Define los datos comunes y delega en cada tipo de vivienda el cálculo del
  * costo de arriendo.
  */
-public abstract class Vivienda {
+public abstract class Consola {
 
     private int id;
     private String codigo;
@@ -15,16 +15,16 @@ public abstract class Vivienda {
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    protected Vivienda() {
+    protected Consola() {
     }
 
-    public Vivienda(String codigo, double superficie, int habitaciones) {
+    public Consola(String codigo, double superficie, int habitaciones) {
         setCodigo(codigo);
         setSuperficie(superficie);
         setHabitaciones(habitaciones);
     }
 
-    public Vivienda(int id, String codigo, double superficie, int habitaciones) {
+    public Consola(int id, String codigo, double superficie, int habitaciones) {
         this.id = id;
         setCodigo(codigo);
         setSuperficie(superficie);

@@ -4,7 +4,7 @@ package cl.duoc.playnow.examen_final.model;
  * Contrato que cumplen las viviendas que participan en el servicio de
  * estacionamiento de la administradora.
  */
-public interface ConEstacionamiento {
+public interface CostoMantencion {
 
     /**
      * Indica si la vivienda tiene un estacionamiento asignado.
