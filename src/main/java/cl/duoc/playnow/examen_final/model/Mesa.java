@@ -1,6 +1,7 @@
 package cl.duoc.playnow.examen_final.model;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 /**
  * Consola de mesa gestionada por el local. Participa en el servicio de mantencion.
@@ -17,13 +18,20 @@ public class Mesa extends Consola implements CostoMantencion {
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    public Mesa() {
+
+    public Mesa(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
     }
 
     public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
         super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola);
         this.cantidadControles = cantidadControles;
         this.lectorDisco = lectorDisco;
+    }
+
+    public Mesa(String codigo, String marca, int anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
+    }
+
+    public Mesa(String codigo, String marca, int anioFab, String modelo, Date fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
     }
 
     public int getCantidadControles() {

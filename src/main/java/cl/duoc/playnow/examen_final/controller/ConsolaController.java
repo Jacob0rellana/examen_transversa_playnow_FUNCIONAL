@@ -1,6 +1,8 @@
 package cl.duoc.playnow.examen_final.controller;
 
+import cl.duoc.playnow.examen_final.model.AnPiso;
 import cl.duoc.playnow.examen_final.model.Consola;
+import cl.duoc.playnow.examen_final.model.Mesa;
 import cl.duoc.playnow.examen_final.model.Portatil;
 import cl.duoc.playnow.examen_final.repository.PlayNowRepository;
 import javafx.collections.FXCollections;
@@ -109,24 +111,29 @@ public class ConsolaController {
             String estadoConsola = textFieldEstadoConsola.getText();
 
             if ("Portatil".equals(tipoConsola)) {
-                Boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
+                boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
                 String estadoBateria = textFieldEstadoBateria.getText();
                 String estadoPantalla = textFieldEstadoPantalla.getText();
                 c = new Portatil(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
-                if (checkBoxSeConcetaTv.isSelected()) {}
+                if (checkBoxSeConcetaTv.isSelected()) {
                     ((Portatil) c).calcularCostoMantencion();
+                }
             } else if ("Mesa".equals(tipoConsola)) {
-                boolean patio = checkBoxPatio.isSelected();
-                v = new Casa(codigo,superficie,habitaciones,patio);
+                int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
+                boolean lectorDisco = checkBoxLectorDisco.isSelected();
+                c = new Mesa(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco);
+            } else if ("Anclada Piso".equals(tipoConsola)) {
+                String estadoControles = textFieldEstadoConsola.getText();
+                c = new AnPiso(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles);
             }
             /* ↓ Inicio de tu código ↓ */
             boolean resp = new PlayNowRepository().agregarConsola(c);
             if (resp){
-                mostrarMensaje("Vivienda agregada!");
+                mostrarMensaje("Consola agregada!");
                 limpiar();
                 cargarTabla();
             }else{
-                mostrarMensaje("Vivienda no encontrada");
+                mostrarMensaje("Consola no encontrada");
             }
             /* ↑ Fin de tu código ↑ */
         } catch (NumberFormatException ex) {
@@ -137,41 +144,47 @@ public class ConsolaController {
     }
 
     @FXML
-    private void modificarVivienda() {
+    private void modificarConsola() {
         try {
-            String tipo = comboBoxTipo.getValue();
-            if (tipo == null || tipo.isEmpty()) {
-                mostrarMensaje("Debe seleccionar el tipo de vivienda");
+            String tipoConsola = comboBoxTipo.getValue();
+            if (tipoConsola == null || tipoConsola.isEmpty()) {
+                mostrarMensaje("Debe seleccionar el tipo de Consola");
                 return;
             }
 
-            Vivienda v;
-            int id = Integer.parseInt(textFieldId.getText());
+            Consola c;
             String codigo = textFieldCodigo.getText();
-            double superficie = Double.parseDouble(textFieldSuperficie.getText());
-            int habitaciones = Integer.parseInt(textFieldHabitaciones.getText());
+            String marca = textFieldMarca.getText();
+            int anioFab = Integer.parseInt(textFieldAnioFab.getText());
+            String modelo = textFieldModelo.getText();
+            LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
+            String nombreConsola = textFieldNombreConsola.getText();
+            String estadoConsola = textFieldEstadoConsola.getText();
 
-            if ("Departamento".equals(tipo)) {
-                int piso = Integer.parseInt(textFieldPiso.getText());
-                boolean gastoComun = checkBoxGastoComun.isSelected();
-                boolean estacionamiento = checkBoxEstacionamiento.isSelected();
-                v = new Departamento(id,codigo,superficie,habitaciones,piso,gastoComun);
-                if (estacionamiento)
-                    ((Departamento) v).asignarEstacionamiento();
-            } else {
-                boolean patio = checkBoxPatio.isSelected();
-                v = new Casa(id,codigo,superficie,habitaciones,patio);
+            if ("Portatil".equals(tipoConsola)) {
+                boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
+                String estadoBateria = textFieldEstadoBateria.getText();
+                String estadoPantalla = textFieldEstadoPantalla.getText();
+                c = new Portatil(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
+                if (checkBoxSeConcetaTv.isSelected()) {
+                    ((Portatil) c).calcularCostoMantencion();
+                }
+            } else if ("Mesa".equals(tipoConsola)) {
+                int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
+                boolean lectorDisco = checkBoxLectorDisco.isSelected();
+                c = new Mesa(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco);
+            } else if ("Anclada Piso".equals(tipoConsola)) {
+                String estadoControles = textFieldEstadoConsola.getText();
+                c = new AnPiso(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles);
             }
-            /* ↓ Inicio de tu código ↓ */
-            boolean resp = new ViviendaRepository().modificarVivienda(v);
+            boolean resp = new PlayNowRepository().modificarConsola(c);
             if (resp){
-                mostrarMensaje("Vivienda eliminaada!");
+                mostrarMensaje("Consola Modificada!");
                 limpiar();
                 cargarTabla();
             }else{
-                mostrarMensaje("Vivienda no encontrada");
+                mostrarMensaje("Consola no encontrada");
             }
-            /* ↑ Fin de tu código ↑ */
             buttonModificar.setDisable(true);
             buttonGuardar.setDisable(false);
         } catch (NumberFormatException ex) {
@@ -182,53 +195,59 @@ public class ConsolaController {
     }
 
     @FXML
-    private void eliminarVivienda() {
+    private void eliminarConsola() {
         try {
-            Vivienda v = tableViewViviendas.getSelectionModel().getSelectedItem();
-            if (v == null) {
-                mostrarMensaje("Debe seleccionar una vivienda de la tabla.");
+            Consola c = tableViewConsolas.getSelectionModel().getSelectedItem();
+            if (c == null) {
+                mostrarMensaje("Debe seleccionar una Consola de la tabla.");
                 return;
             }
-            int id = v.getId();
-            /* ↓ Inicio de tu código ↓ */
-            boolean resp = new ViviendaRepository().eliminarVivienda(id);
+            int id = c.getIdConsola();
+            boolean resp = new PlayNowRepository().eliminarConsola(id);
             if (resp){
-                mostrarMensaje("Vivienda eliminada!");
+                mostrarMensaje("Consola eliminada!");
                 limpiar();
                 cargarTabla();
             }else{
-                mostrarMensaje("Vivienda no encontrada");
+                mostrarMensaje("Consola no encontrada");
             }
-            /* ↑ Fin de tu código ↑ */
         } catch (Exception ex) {
             mostrarMensaje(ex.getMessage());
         }
     }
 
     @FXML
-    private void buscarVivienda() {
+    private void buscarConsola() {
         try {
-            Vivienda v = tableViewViviendas.getSelectionModel().getSelectedItem();
-            if (v == null) {
-                mostrarMensaje("Debe seleccionar una vivienda de la tabla.");
+            Consola c = tableViewConsolas.getSelectionModel().getSelectedItem();
+            if (c == null) {
+                mostrarMensaje("Debe seleccionar una Consola de la tabla.");
                 return;
             }
-            int id = v.getId();
+            int id = c.getIdConsola();
             buttonModificar.setDisable(false);
             buttonGuardar.setDisable(true);
             /* ↓ Inicio de tu código ↓ */
-            v = new ViviendaRepository().obtenerVivienda(id);
-            if (v == null){
-                mostrarMensaje("Vivienda no existe");
-            }
-            textFieldCodigo.setText(v.getCodigo());
-            textFieldSuperficie.setText(v.getSuperficie()+"");
-            textFieldHabitaciones.setText(v.getHabitaciones()+"");
-            if (v instanceof Departamento){
-                textFieldPiso.setText(((Departamento) v).getPiso()+"");
+            c = new PlayNowRepository().obtenerConsola(id);
+            if (c == null){
+                mostrarMensaje("La Consola no existe");
             }
 
-            /* ↑ Fin de tu código ↑ */
+            textFieldCodigo.setText(c.getCodigoFabrica());
+            textFieldMarca.setText(c.getMarca());
+            textFieldAnioFab.setText(String.valueOf(c.getAnioFabricacion()));
+            textFieldModelo.setText(c.getModelo());
+            datePickerFechaUltimaMantencion.setValue(c.getFecha_ultima_mantencion().toLocalDate());
+            textFieldNombreConsola.setText(c.getNombreConsola());
+            textFieldEstadoConsola.setText(c.getEstadoConsola());
+            if (c instanceof Portatil){
+                textFieldEstadoBateria.setText(((Portatil)c).getEstadoBateria());
+                textFieldEstadoPantalla.setText(((Portatil)c).getEstadoPantalla());
+            } else if (c instanceof Mesa){
+                textFieldCantidadControles.setText(String.valueOf(((Mesa)c).getCantidadControles()));
+            } else if (c instanceof AnPiso) {
+                textFieldEstadoControles.setText(String.valueOf(((AnPiso)c).getEstadoControles()));
+            }
         } catch (Exception ex) {
             mostrarMensaje(ex.getMessage());
         }
@@ -237,17 +256,17 @@ public class ConsolaController {
     public void limpiar() {
         textFieldId.clear();
         textFieldCodigo.clear();
-        textFieldSuperficie.clear();
-        textFieldHabitaciones.clear();
-        textFieldPiso.clear();
+        textFieldMarca.clear();
+        textFieldAnioFab.clear();
+        textFieldModelo.clear();
+        textFieldNombreConsola.clear();
+        textFieldEstadoConsola.clear();
+        textFieldEstadoBateria.clear();
+        textFieldEstadoPantalla.clear();
         comboBoxTipo.getSelectionModel().clearSelection();
-        checkBoxGastoComun.setSelected(false);
-        checkBoxEstacionamiento.setSelected(false);
-        checkBoxPatio.setSelected(false);
-        textFieldPiso.setDisable(true);
-        checkBoxGastoComun.setDisable(true);
-        checkBoxEstacionamiento.setDisable(true);
-        checkBoxPatio.setDisable(true);
+        checkBoxLectorDisco.setSelected(false);
+        checkBoxSeConcetaTv.setSelected(false);
+        textFieldCantidadControles.clear();
         buttonGuardar.setDisable(false);
         buttonModificar.setDisable(true);
         labelMensaje.setText("");
@@ -257,17 +276,26 @@ public class ConsolaController {
         tableColumnId.setCellValueFactory(new PropertyValueFactory<>("id"));
         tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         tableColumnTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        tableColumnSuperficie.setCellValueFactory(new PropertyValueFactory<>("superficie"));
-        tableColumnHabitaciones.setCellValueFactory(new PropertyValueFactory<>("habitaciones"));
-        tableColumnCosto.setCellValueFactory(new PropertyValueFactory<>("costo"));
+        tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        tableColumnAnioFab.setCellValueFactory(new PropertyValueFactory<>("anioFabricacion"));
+        tableColumnCantidadControles.setCellValueFactory(new PropertyValueFactory<>("cantidadControles"));
+        tableColumnTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        tableColumnFecUltMant.setCellValueFactory(new PropertyValueFactory<>("fechaUltimaMantencion"));
+        tableColumnCostoMantencion.setCellValueFactory(new PropertyValueFactory<>("costoMantencion"));
+        tableColumnEstadoBateria.setCellValueFactory(new PropertyValueFactory<>("estadoBateria"));
+        tableColumnEstadoConsola.setCellValueFactory(new PropertyValueFactory<>("estadoConsola"));
+        tableColumnEstadoControles.setCellValueFactory(new PropertyValueFactory<>("estadoControles"));
+        tableColumnEstadoPantalla.setCellValueFactory(new PropertyValueFactory<>("estadoPantalla"));
+        tableColumnNombreConsola.setCellValueFactory(new PropertyValueFactory<>("nombreConsola"));
         /* ↓ Inicio de tu código ↓ */
-        ObservableList<Vivienda> v = null;
+        ObservableList<Consola> c = null;
         try {
-            v = FXCollections.observableArrayList(new ViviendaRepository().obtenerViviendas());
+            c = FXCollections.observableArrayList(new PlayNowRepository().obtenerConsolas());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        tableViewViviendas.setItems(v);
+        tableViewConsolas.setItems(c);
         /* ↑ Fin de tu código ↑ */
     }
 

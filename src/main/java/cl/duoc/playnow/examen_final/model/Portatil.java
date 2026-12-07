@@ -1,6 +1,7 @@
 package cl.duoc.playnow.examen_final.model;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 /**
  * Consola portatil gestionada por el local.
@@ -26,6 +27,12 @@ public class Portatil extends Consola implements CostoMantencion{
         this.seConectaTv = seConectaTv;
         this.estadoBateria = estadoBateria;
         this.estadoPantalla = estadoPantalla;
+    }
+
+    public Portatil(String codigo, String marca, int anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, boolean seConectaTv, String estadoBateria, String estadoPantalla) {
+    }
+
+    public Portatil(String codigo, String marca, int anioFab, String modelo, Date fechaUltimaMantencion, String nombreConsola, String estadoConsola, boolean seConectaTv, String estadoBateria, String estadoPantalla) {
     }
 
     public boolean isSeConectaTv() {

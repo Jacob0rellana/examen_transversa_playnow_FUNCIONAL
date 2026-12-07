@@ -10,7 +10,7 @@ CREATE TABLE consola.playNow(
     marca VARCHAR(50) NOT NULL,
     anioFabricacion int NOT NULL,
     modelo VARCHAR(50) NOT NULL,
-    fechaNacimiento DATE not null,
+    fechaUltimaMantencion DATE not null,
     estadoConsola VARCHAR(50) not null,
     cantidadControles INT NULL,
     tieneLector_disco BOOLEAN NULL,

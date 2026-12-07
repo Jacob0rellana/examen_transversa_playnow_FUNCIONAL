@@ -1,6 +1,7 @@
 package cl.duoc.playnow.examen_final.model;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 public class AnPiso extends Consola implements CostoMantencion {
     /**
@@ -15,13 +16,20 @@ public class AnPiso extends Consola implements CostoMantencion {
          * Constructor sin parámetros, requerido para reconstruir objetos.
          */
 
-    public AnPiso() {
-    }
+     public AnPiso(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
+     }
 
     public AnPiso(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, String estadoControles) {
         super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola);
         this.estadoControles = estadoControles;
     }
+
+    public AnPiso(String codigo, String marca, int anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
+    }
+
+    public AnPiso(String codigo, String marca, int anioFab, String modelo, Date fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
+    }
+
 
     public String getEstadoControles() {
         return estadoControles;

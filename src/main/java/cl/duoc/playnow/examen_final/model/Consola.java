@@ -1,5 +1,6 @@
 package cl.duoc.playnow.examen_final.model;
 
+import java.sql.Date;
 import java.time.LocalDate;
 
 /**
@@ -89,8 +90,8 @@ public abstract class Consola{
         }
     }
 
-    public LocalDate getFecha_ultima_mantencion() {
-        return fecha_ultima_mantencion;
+    public Date getFecha_ultima_mantencion() {
+        return Date.valueOf(fecha_ultima_mantencion);
     }
 
     public void setFecha_ultima_mantencion(LocalDate fecha_ultima_mantencion) {
