@@ -64,6 +64,7 @@ public class ConsolaController {
     public TableColumn<Consola, Integer> tableColumnCantidadControles;
     public TableColumn<Consola, String> tableColumnEstadoControles;
     public TableColumn<Consola, Integer> tableColumnCostoMantencion;
+    public DatePicker datePickerFechaUltimaMantencion;
 
 
     @FXML
