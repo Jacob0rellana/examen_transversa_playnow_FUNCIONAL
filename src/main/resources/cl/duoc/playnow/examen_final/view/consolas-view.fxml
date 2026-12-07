@@ -6,7 +6,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="639.0" prefWidth="1548.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.playnow.examen_final.controller.ConsolaController">
     <center>
-        <Pane prefHeight="653.0" prefWidth="828.0" BorderPane.alignment="CENTER">
+        <Pane prefHeight="697.0" prefWidth="1548.0" BorderPane.alignment="CENTER">
             <children>
                 <Label fx:id="labelTitulo" layoutX="28.0" layoutY="6.0" text="Gestión Consolas - Registro de Consolas">
                     <font>
@@ -29,7 +29,7 @@
                         <Font name="System Bold" size="13.0" />
                     </font>
                 </Label>
-                <Label fx:id="labelMensaje" layoutX="13.0" layoutY="601.0" prefHeight="17.0" prefWidth="556.0" text="Mensaje de estado" />
+                <Label fx:id="labelMensaje" layoutX="13.0" layoutY="601.0" prefHeight="17.0" prefWidth="556.0" text="Mensaje de estadoConsola" />
                 <Separator layoutX="6.0" layoutY="132.0" prefHeight="12.0" prefWidth="1541.0" />
                 <Separator layoutX="4.0" layoutY="205.0" prefHeight="12.0" prefWidth="1541.0" />
                 <Separator layoutY="268.0" prefHeight="14.0" prefWidth="1548.0" />
@@ -66,11 +66,11 @@
             <Label fx:id="labelModelo" layoutX="314.0" layoutY="96.0" prefHeight="17.0" prefWidth="49.0" text="Modelo" />
             <TextField fx:id="textFieldModelo" layoutX="467.0" layoutY="92.0" prefHeight="22.0" prefWidth="102.0" />
             <DatePicker fx:id="datePickerFechaUltimaMantencion" layoutX="784.0" layoutY="32.0" />
-            <Label fx:id="labelModelo1" layoutX="632.0" layoutY="34.0" prefHeight="17.0" prefWidth="141.0" text="Fecha Ultima Mantencion" />
+            <Label fx:id="labelFechaUltimaMantencion" layoutX="632.0" layoutY="34.0" prefHeight="17.0" prefWidth="141.0" text="Fecha Ultima Mantencion" />
             <Label fx:id="labelNombreConsola" layoutX="632.0" layoutY="64.0" prefHeight="17.0" prefWidth="135.0" text="Nombre De la Consola" />
             <TextField fx:id="textFieldNombreConsola" layoutX="784.0" layoutY="60.0" prefHeight="25.0" prefWidth="175.0" />
-            <Label fx:id="labelNombreConsola1" layoutX="635.0" layoutY="94.0" prefHeight="17.0" prefWidth="135.0" text="Estado De la Consola" />
-            <TextField fx:id="textFieldNombreConsola1" layoutX="784.0" layoutY="90.0" prefHeight="25.0" prefWidth="175.0" />
+            <Label fx:id="labelEstadoConsola" layoutX="635.0" layoutY="94.0" prefHeight="17.0" prefWidth="135.0" text="Estado De la Consola" />
+            <TextField fx:id="textFieldEstadoConsola" layoutX="784.0" layoutY="90.0" prefHeight="25.0" prefWidth="175.0" />
             <Label fx:id="labelEstadoPantalla" layoutX="234.0" layoutY="173.0" prefHeight="17.0" prefWidth="87.0" text="Estado Pantalla" />
             <TextField fx:id="textFieldEstadoPantalla" disable="true" layoutX="323.0" layoutY="169.0" prefHeight="25.0" prefWidth="102.0" />
             <Label fx:id="labelCantidadControles" layoutX="20.0" layoutY="247.0" text="Cantidad de Controles" />
@@ -87,40 +87,4 @@
             </children>
         </Pane>
     </center>
-</BorderPane>
-
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="660.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.playnow.examen_final.controller.DuenioController">
-<center>
-    <Pane prefHeight="422.0" prefWidth="600.0" BorderPane.alignment="CENTER">
-        <children>
-            <Label fx:id="labelTituloDueño" layoutX="28.0" layoutY="6.0" text="Gestión de Dueños de Consolas - Registro de Dueños">
-                <font>
-                    <Font name="System Bold" size="17.0" />
-                </font>
-            </Label>
-            <Label fx:id="labelRut" layoutX="46.0" layoutY="58.0" text="Rut" />
-            <Label fx:id="labelNombreCompleto" layoutX="46.0" layoutY="88.0" text="Nombre Completo" />
-            <Label fx:id="labelTelefono" layoutX="314.0" layoutY="61.0" text="Telefono" />
-            <Label fx:id="labelHabitaciones" layoutX="304.0" layoutY="91.0" text="Fecha de Nacimiento" />
-            <Label fx:id="labelMensaje" layoutX="26.0" layoutY="357.0" prefHeight="17.0" prefWidth="556.0" text="Mensaje de estado" />
-            <TableView fx:id="tableViewViviendas" layoutX="16.0" layoutY="173.0" prefHeight="155.0" prefWidth="635.0">
-                <columns>
-                    <TableColumn fx:id="tableColumnId" prefWidth="170.00000381469727" text="Rut" />
-                    <TableColumn fx:id="tableColumnCodigo" prefWidth="171.99998474121094" text="Nombre" />
-                    <TableColumn fx:id="tableColumnTipo" prefWidth="173.19998168945312" text="Telefono" />
-                    <TableColumn fx:id="tableColumnSuperficie" prefWidth="120.4000244140625" text="Fecha Nacimiento" />
-                </columns>
-            </TableView>
-            <TextField fx:id="textFieldRut" editable="false" layoutX="156.0" layoutY="54.0" prefHeight="25.0" prefWidth="102.0" />
-            <TextField fx:id="textFieldNombreCompleto" layoutX="156.0" layoutY="84.0" prefHeight="25.0" prefWidth="102.0" />
-            <TextField fx:id="textFieldTelefono" layoutX="429.0" layoutY="57.0" prefHeight="25.0" prefWidth="102.0" />
-            <Button fx:id="buttonGuardar" layoutX="58.0" layoutY="135.0" mnemonicParsing="false" onAction="#guardarVivienda" prefHeight="25.0" prefWidth="76.0" text="Guardar" />
-            <Button fx:id="buttonModificar" disable="true" layoutX="169.0" layoutY="135.0" mnemonicParsing="false" onAction="#modificarVivienda" prefHeight="25.0" prefWidth="76.0" text="Modificar" />
-            <Button fx:id="buttonBuscar" layoutX="276.0" layoutY="135.0" mnemonicParsing="false" onAction="#buscarVivienda" prefHeight="25.0" prefWidth="76.0" text="Buscar" />
-            <Button fx:id="buttonEliminar" layoutX="377.0" layoutY="135.0" mnemonicParsing="false" onAction="#eliminarVivienda" prefHeight="25.0" prefWidth="76.0" text="Eliminar" />
-            <DatePicker fx:id="datePickerFechaNacimiento" layoutX="429.0" layoutY="87.0" prefHeight="25.0" prefWidth="105.0" />
-        </children>
-    </Pane>
-</center>
 </BorderPane>

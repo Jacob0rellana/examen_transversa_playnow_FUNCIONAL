@@ -10,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Date;
 
 public class ConsolaController {
@@ -47,11 +48,8 @@ public class ConsolaController {
     public Button buttonEliminar;
     public Label labelModelo;
     public TextField textFieldModelo;
-    public Label labelModelo1;
     public Label labelNombreConsola;
     public TextField textFieldNombreConsola;
-    public Label labelNombreConsola1;
-    public TextField textFieldNombreConsola1;
     public Label labelEstadoPantalla;
     public TextField textFieldEstadoPantalla;
     public Label labelCantidadControles;
@@ -65,6 +63,9 @@ public class ConsolaController {
     public TableColumn<Consola, String> tableColumnEstadoControles;
     public TableColumn<Consola, Integer> tableColumnCostoMantencion;
     public DatePicker datePickerFechaUltimaMantencion;
+    public Label labelFechaUltimaMantencion;
+    public Label labelEstadoConsola;
+    public TextField textFieldEstadoConsola;
 
 
     @FXML
@@ -92,26 +93,29 @@ public class ConsolaController {
     @FXML
     private void guardarConsola() {
         try {
-            String tipo = comboBoxTipo.getValue();
-            if (tipo == null || tipo.isEmpty()) {
-                mostrarMensaje("Debe seleccionar el tipo de vivienda");
+            String tipoConsola = comboBoxTipo.getValue();
+            if (tipoConsola == null || tipoConsola.isEmpty()) {
+                mostrarMensaje("Debe seleccionar el tipo de Consola");
                 return;
             }
 
             Consola c;
-            //int id = Integer.parseInt(textFieldId.getText());
             String codigo = textFieldCodigo.getText();
-            double superficie = Double.parseDouble(textFieldSuperficie.getText());
-            int habitaciones = Integer.parseInt(textFieldHabitaciones.getText());
+            String marca = textFieldMarca.getText();
+            String anioFab = textFieldAnioFab.getText();
+            String modelo = textFieldModelo.getText();
+            LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
+            String nombreConsola = textFieldNombreConsola.getText();
+            String estadoConsola = textFieldEstadoConsola.getText();
 
-            if ("Portatil".equals(tipo)) {
-                int piso = Integer.parseInt(textFieldPiso.getText());
-                boolean gastoComun = checkBoxGastoComun.isSelected();
-                boolean seConectaTv = checkBoxseConectaTv.isSelected();
-                c = new Portatil(codigo,superficie,habitaciones,piso,gastoComun);
-                if (seConectaTv)
+            if ("Portatil".equals(tipoConsola)) {
+                Boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
+                String estadoBateria = textFieldEstadoBateria.getText();
+                String estadoPantalla = textFieldEstadoPantalla.getText();
+                c = new Portatil(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
+                if (checkBoxSeConcetaTv.isSelected()) {}
                     ((Portatil) c).calcularCostoMantencion();
-            } else {
+            } else if ("Mesa".equals(tipoConsola)) {
                 boolean patio = checkBoxPatio.isSelected();
                 v = new Casa(codigo,superficie,habitaciones,patio);
             }

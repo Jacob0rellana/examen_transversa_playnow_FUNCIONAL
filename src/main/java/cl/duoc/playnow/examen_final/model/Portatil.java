@@ -18,11 +18,11 @@ public class Portatil extends Consola implements CostoMantencion{
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
-    public Portatil() {
+    public Portatil(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, Boolean seConectaTv, String estadoBateria, String estadoPantalla) {
     }
 
-    public Portatil(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estado, boolean seConectaTv, String estadoBateria, String estadoPantalla) {
-        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estado);
+    public Portatil(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, boolean seConectaTv, String estadoBateria, String estadoPantalla) {
+        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola);
         this.seConectaTv = seConectaTv;
         this.estadoBateria = estadoBateria;
         this.estadoPantalla = estadoPantalla;

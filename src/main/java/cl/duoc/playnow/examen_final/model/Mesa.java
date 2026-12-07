@@ -20,12 +20,11 @@ public class Mesa extends Consola implements CostoMantencion {
     public Mesa() {
     }
 
-    public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estado, int cantidadControles, boolean lectorDisco) {
-        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estado);
+    public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
+        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola);
         this.cantidadControles = cantidadControles;
         this.lectorDisco = lectorDisco;
     }
-
 
     public int getCantidadControles() {
         return cantidadControles;
