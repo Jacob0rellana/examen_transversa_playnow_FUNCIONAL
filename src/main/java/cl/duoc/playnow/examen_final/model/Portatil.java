@@ -1,6 +1,5 @@
 package cl.duoc.playnow.examen_final.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
@@ -60,6 +59,6 @@ public class Portatil extends Consola implements CostoMantencion{
 
     @Override
     public double calcularCostoMantencion() {
-        return this.calcularCosto();
+         return this.calcularCosto();
     }
 }

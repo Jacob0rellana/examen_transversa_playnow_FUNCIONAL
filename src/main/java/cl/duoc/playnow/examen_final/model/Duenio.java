@@ -10,11 +10,16 @@ import java.time.LocalDate;
         protected String nombreCompleto;
         protected int telefono;
         protected LocalDate fecha_nacimiento;
+
+
         /**
          * Constructor sin parámetros, requerido para reconstruir objetos.
          */
 
-    public Duenio(int rut, String nombreCompleto, int telefono, LocalDate fecha_nacimiento) {
+        public Duenio() {
+        }
+
+        public Duenio(int rut, String nombreCompleto, int telefono, LocalDate fecha_nacimiento) {
             this.rut = rut;
             this.nombreCompleto = nombreCompleto;
             this.telefono = telefono;

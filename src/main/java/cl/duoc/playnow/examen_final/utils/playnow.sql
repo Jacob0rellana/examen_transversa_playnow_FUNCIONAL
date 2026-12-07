@@ -6,7 +6,7 @@ CREATE TABLE consola.playNow(
 	idConsola INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     tipo VARCHAR(50) NOT NULL,
-    codigo_fabrica VARCHAR(50) NOT NULL,
+    codigo_fabrica VARCHAR(50) unique NOT NULL,
     marca VARCHAR(50) NOT NULL,
     anio_fabricacion int NOT NULL,
     modelo VARCHAR(50) NOT NULL,

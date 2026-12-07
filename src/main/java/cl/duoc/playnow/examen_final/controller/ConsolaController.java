@@ -10,53 +10,80 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.sql.SQLException;
+import java.util.Date;
 
 public class ConsolaController {
-    @FXML private TextField textFieldId;
-    @FXML private TextField textFieldCodigo;
-    @FXML private Label labelId;
-    @FXML private Label labelCodigo;
-    @FXML private Label labelTitulo;
-    @FXML private Label labelTipo;
-    @FXML private Label labelSuperficie;
-    @FXML private Label labelHabitaciones;
-    @FXML private Label labelDepartamento;
-    @FXML private Label labelPiso;
-    @FXML private Label labelCasa;
-    @FXML private Label labelMensaje;
-    @FXML private ComboBox<String> comboBoxTipo;
-    @FXML private TextField textFieldSuperficie;
-    @FXML private TextField textFieldHabitaciones;
-    @FXML private TextField textFieldPiso;
-    @FXML private CheckBox checkBoxGastoComun;
-    @FXML private CheckBox checkBoxseConectaTv;
-    @FXML private CheckBox checkBoxPatio;
-    @FXML private Button buttonGuardar;
-    @FXML private Button buttonBuscar;
-    @FXML private Button buttonModificar;
-    @FXML private Button buttonEliminar;
-    @FXML private TableView<Consola> tableViewViviendas;
-    @FXML private TableColumn<Consola,Integer> tableColumnId;
-    @FXML private TableColumn<Consola,String> tableColumnCodigo;
-    @FXML private TableColumn<Consola,String> tableColumnTipo;
-    @FXML private TableColumn<Consola,Double> tableColumnSuperficie;
-    @FXML private TableColumn<Consola,Integer> tableColumnHabitaciones;
-    @FXML private TableColumn<Consola,Double> tableColumnCosto;
+    public Label labelTitulo;
+    public Label labelId;
+    public Label labelCodigo;
+    public Label labelTipo;
+    public Label labelMarca;
+    public Label labelAnioFab;
+    public Label labelPortatil;
+    public Label labelEstadoBateria;
+    public Label labelMesa;
+    public Label labelMensaje;
+    public TableView<Consola> tableViewConsolas;
+    public TableColumn<Consola, Integer> tableColumnId;
+    public TableColumn<Consola, String> tableColumnCodigo;
+    public TableColumn<Consola, String> tableColumnTipo;
+    public TableColumn<Consola, String> tableColumnMarca;
+    public TableColumn<Consola, Integer> tableColumnAnioFab;
+    public TableColumn<Consola, String> tableColumnModelo;
+    public TableColumn<Consola, Date> tableColumnFecUltMant;
+    public TableColumn<Consola, String> tableColumnNombreConsola;
+    public TableColumn<Consola, String> tableColumnEstadoConsola;
+    public TextField textFieldId;
+    public TextField textFieldCodigo;
+    public ComboBox<String> comboBoxTipo;
+    public TextField textFieldMarca;
+    public TextField textFieldAnioFab;
+    public TextField textFieldEstadoBateria;
+    public CheckBox checkBoxSeConcetaTv;
+    public CheckBox checkBoxLectorDisco;
+    public Button buttonGuardar;
+    public Button buttonModificar;
+    public Button buttonBuscar;
+    public Button buttonEliminar;
+    public Label labelModelo;
+    public TextField textFieldModelo;
+    public Label labelModelo1;
+    public Label labelNombreConsola;
+    public TextField textFieldNombreConsola;
+    public Label labelNombreConsola1;
+    public TextField textFieldNombreConsola1;
+    public Label labelEstadoPantalla;
+    public TextField textFieldEstadoPantalla;
+    public Label labelCantidadControles;
+    public TextField textFieldCantidadControles;
+    public Label labelAnPiso;
+    public Label labelEstadoControles;
+    public TextField textFieldEstadoControles;
+    public TableColumn<Consola, String> tableColumnEstadoBateria;
+    public TableColumn<Consola, String> tableColumnEstadoPantalla;
+    public TableColumn<Consola, Integer> tableColumnCantidadControles;
+    public TableColumn<Consola, String> tableColumnEstadoControles;
+    public TableColumn<Consola, Integer> tableColumnCostoMantencion;
+
 
     @FXML
     private void initialize() {
-        /*algo por aquí?*/
         cargarTabla();
-        /* ↑ ↑ ↑ ↑ ↑ ↑ ↑ */
         comboBoxTipo.getItems().setAll("Portatil","Mesa", "Anclada Piso");
         comboBoxTipo.setOnAction(e -> {
             String tipo = comboBoxTipo.getValue();
             if ("Portatil".equals(tipo)) {
-                habilitarCampos(true);
+                habilitarCamposPortatil(true );
+                habilitarCamposMesa(false);
+                habilitarCamposAnPiso(false);
             } else if ("Mesa".equals(tipo)) {
-                habilitarCampos(false);
+                habilitarCamposMesa(true);
+                habilitarCamposAnPiso(false);
+                habilitarCamposAnPiso(false);
             } else if ("Anclada Piso".equals(tipo)) {
-            habilitarCampos(false);
+            habilitarCamposAnPiso(true);
+            habilitarCamposMesa(false);
+            habilitarCamposPortatil(false);
         }
         });
     }
@@ -243,10 +270,23 @@ public class ConsolaController {
         labelMensaje.setText(mensaje);
     }
 
-    public void habilitarCampos(boolean departamento) {
-        textFieldPiso.setDisable(!departamento);
-        checkBoxGastoComun.setDisable(!departamento);
-        checkBoxEstacionamiento.setDisable(!departamento);
-        checkBoxPatio.setDisable(departamento);
+    public void habilitarCamposPortatil(boolean portatil) {
+        textFieldEstadoBateria.setDisable(!portatil);
+        textFieldEstadoPantalla.setDisable(!portatil);
+        textFieldEstadoControles.setDisable(portatil);
+        textFieldCantidadControles.setDisable(portatil);
+    }
+
+    public void habilitarCamposMesa(boolean mesa) {
+        textFieldEstadoBateria.setDisable(mesa);
+        textFieldEstadoPantalla.setDisable(mesa);
+        textFieldEstadoControles.setDisable(mesa);
+        textFieldCantidadControles.setDisable(!mesa);
+    }
+    public void habilitarCamposAnPiso(boolean piso) {
+        textFieldEstadoBateria.setDisable(piso);
+        textFieldEstadoPantalla.setDisable(piso);
+        textFieldEstadoControles.setDisable(!piso);
+        textFieldCantidadControles.setDisable(piso);
     }
 }

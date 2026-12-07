@@ -43,6 +43,6 @@ public class AnPiso extends Consola implements CostoMantencion {
 
     @Override
     public double calcularCostoMantencion() {
-        return calcularCosto();
+        return this.calcularCosto();
     }
 }
