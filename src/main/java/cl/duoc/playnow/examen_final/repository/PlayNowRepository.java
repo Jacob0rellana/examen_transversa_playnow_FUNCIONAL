@@ -4,6 +4,7 @@ import cl.duoc.playnow.examen_final.model.*;
 import cl.duoc.playnow.examen_final.utils.Conexion;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class PlayNowRepository {
@@ -13,35 +14,44 @@ public class PlayNowRepository {
     public PlayNowRepository(){
     }
 
-
-
-    public boolean agregarDuenio(Duenio d) throws SQLException{
+    public boolean agregarDuenio(Duenio d) throws SQLException {
         boolean resp = false;
         try {
             coneLocal = new Conexion().getCone();
             String sql = """
-                   INSERT INTO duenio VALUES (?,?,?,?)
-                   """;
+               INSERT INTO duenio (rut, nombreCompleto, telefono, fecNac)
+               VALUES (?, ?, ?, ?)
+               """;
+
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1, d.getRut());
             ps.setString(2, d.getNombreCompleto());
             ps.setInt(3, d.getTelefono());
-            ps.setDate(4, Date.valueOf(d.getFecha_nacimiento()));
+
+            if (d.getFecha_nacimiento() != null) {
+                ps.setDate(4, java.sql.Date.valueOf(d.getFecha_nacimiento()));
+            } else {
+                ps.setNull(4, java.sql.Types.DATE);
+            }
+
             int i = ps.executeUpdate();
-            if (i==1){
+            if (i == 1) {
                 resp = true;
             }
-        }catch (Exception ex){
+
+
+        } catch (Exception ex) {
             System.err.println(ex.getMessage());
-        }finally {
-            coneLocal.close();
+        } finally {
+            if (coneLocal != null) {
+                coneLocal.close();
+            }
         }
         return resp;
     }
-
     public boolean agregarConsola(Consola c) throws SQLException {
         final int LIMITE_MAXIMO = 3;
-        boolean agregado = false;
+        boolean resp = false;
 
         try {
             coneLocal = new Conexion().getCone();
@@ -120,7 +130,7 @@ public class PlayNowRepository {
             // Campos obligatorios finales (NOT NULL)
             psInsert.setInt(15, c.getIdDuenio());
 
-            agregado = psInsert.executeUpdate() > 0;
+            resp = psInsert.executeUpdate() > 0;
 
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
@@ -129,107 +139,154 @@ public class PlayNowRepository {
                 coneLocal.close();
             }
         }
-        return agregado;
+        return resp;
     }
 
-    public boolean modificarVivienda(Vivienda v) throws SQLException{
+    public boolean modificarConsola(Consola c) throws SQLException {
         boolean resp = false;
         try {
             coneLocal = new Conexion().getCone();
             String sql = """
-        UPDATE vivienda
-        SET tipo = ?,
-            codigo = ?,
-            superficie = ?,
-            habitaciones = ?,
-            piso = ?,
-            gasto_comun = ?,
-            estacionamiento_asignado = ?,
-            tiene_patio = ?
-        WHERE id = ?
-        """;
-
+            UPDATE consola
+            SET nombre = ?,
+                tipo = ?,
+                marca = ?,
+                anioFabricacion = ?,
+                modelo = ?,
+                fechaUltimaMantencion = ?,
+                estadoConsola = ?,
+                cantidadControles = ?,
+                tieneLector_disco = ?,
+                estadoBateria_portatil = ?,
+                estadoPantalla_portatil = ?,
+                conectableTv = ?,
+                estadoControlesConsPiso = ?
+            WHERE codigoFabrica = ?
+            """;
 
             PreparedStatement ps = coneLocal.prepareStatement(sql);
-            ps.setString(2, v.getCodigo());
-            ps.setDouble(3, v.getSuperficie());
-            ps.setDouble(4, v.getHabitaciones());
 
-            if (v instanceof Departamento dp){
-                ps.setString(1, "Departamento");
-                ps.setInt(5, dp.getPiso());
-                ps.setBoolean(6, dp.isGastoComunAlDia());
-                ps.setBoolean(7, dp.tieneEstacionamientoAsignado());
-                ps.setNull(8, Types.BOOLEAN);
-            }else if (v instanceof Casa cs){
-                ps.setString(1, "Casa");
-                ps.setInt(5, Types.INTEGER);
-                ps.setNull(6, Types.BOOLEAN);
-                ps.setNull(7, Types.BOOLEAN);
-                ps.setBoolean(8, cs.isTienePatio());
+            // Campos comunes de Consola
+            ps.setString(1, c.getNombreConsola());
+            ps.setString(3, c.getMarca());
+            ps.setInt(4, c.getAnioFabricacion());
+            ps.setString(5, c.getModelo());
+            ps.setDate(6, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate()));
+            ps.setString(7, c.getEstadoConsola());
+
+            // Campos específicos según el tipo de consola
+            if (c instanceof Portatil p) {
+                ps.setString(2, "Portatil");
+                ps.setNull(8, Types.INTEGER);                    // cantidadControles
+                ps.setNull(9, Types.BOOLEAN);                    // tieneLector de disco
+                ps.setString(10, p.getEstadoBateria());          // estadoBateria de consola portatil
+                ps.setString(11, p.getEstadoPantalla());         // estadoPantalla de consola portatil
+                ps.setBoolean(12, p.isSeConectaTv());            // conectableTv
+                ps.setNull(13, Types.VARCHAR);                   // estadoControlesConsPiso
+            } else if (c instanceof Mesa m) {
+                ps.setString(2, "Mesa");
+                ps.setInt(8, m.getCantidadControles());          // cantidadControles
+                ps.setBoolean(9, m.isLectorDisco());             // tieneLector de disco
+                ps.setNull(10, Types.VARCHAR);                   // estadoBateria de consola portatil
+                ps.setNull(11, Types.VARCHAR);                   // estadoPantalla de consola portatil
+                ps.setNull(12, Types.BOOLEAN);                   // conectableTv
+                ps.setNull(13, Types.VARCHAR);                   // estadoControlesConsPiso
+            } else if (c instanceof AnPiso ap) {
+                ps.setString(2, "Anclada Piso");
+                ps.setNull(8, Types.INTEGER);                    // cantidadControles
+                ps.setNull(9, Types.BOOLEAN);                    // tieneLector de disco
+                ps.setNull(10, Types.VARCHAR);                   // estadoBateria de consola portatil
+                ps.setNull(11, Types.VARCHAR);                   // estadoPantalla de consola portatil
+                ps.setNull(12, Types.BOOLEAN);                   // conectableTv
+                ps.setString(13, ap.getEstadoControles());       // estadoControlesConsPiso
+            } else {
+                return false;
             }
-            ps.setInt(9, v.getId());
+
+            // Clave única para identificar qué consola actualizar
+            ps.setString(14, c.getCodigoFabrica());
+
             int i = ps.executeUpdate();
-            if (i==1){
+            if (i == 1) {
                 resp = true;
             }
-        }catch (Exception ex){
+        } catch (Exception ex) {
             System.err.println(ex.getMessage());
-        }finally {
-            coneLocal.close();
+        } finally {
+            if (coneLocal != null) {
+                coneLocal.close();
+            }
         }
         return resp;
     }
-
-    public boolean eliminarVivienda(int id) throws SQLException{
+    public boolean eliminarConsola(int idConsola) throws SQLException {
         boolean resp = false;
         try {
             coneLocal = new Conexion().getCone();
             String sql = """
-                   DELETE vivienda WHERE id=? FROM vivienda
-                   """;
+               DELETE FROM consola
+               WHERE idConsola = ?
+               """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
-            ps.setInt(1, id);
+            ps.setInt(1, idConsola);
             int i = ps.executeUpdate();
-            if (i==1){
+            if (i == 1) {
                 resp = true;
             }
-        }catch (Exception ex){
+        } catch (Exception ex) {
             System.err.println(ex.getMessage());
-        }finally {
-            coneLocal.close();
+        } finally {
+            if (coneLocal != null) {
+                coneLocal.close();
+            }
         }
         return resp;
     }
 
-    public ArrayList<Vivienda> obtenerViviendas() throws SQLException {
-        ArrayList<Vivienda> viviendas = new ArrayList<>();
+    public ArrayList<Consola> obtenerConsolas() throws SQLException {
+        ArrayList<Consola> consolas = new ArrayList<>();
         try {
             coneLocal = new Conexion().getCone();
             String sql = """
-               SELECT * FROM vivienda
+               SELECT * FROM consola
                """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                int id = rs.getInt(1);
-                String tipo = rs.getString(2);
-                String codigo = rs.getString(3);
-                double superficie = rs.getDouble(4);
-                double habitacion = rs.getDouble(5);
+                int idConsola = rs.getInt("idConsola");
+                String nombre = rs.getString("nombre de la consola");
+                String tipo = rs.getString("tipo");
+                String codigo = rs.getString("codigo de fabrica");
+                String marca = rs.getString("marca");
+                int anioFab = rs.getInt("año de fabricacion");
+                String modelo = rs.getString("modelo");
+                java.sql.Date fechaSql = rs.getDate("fecha ultima mantencion");
+                LocalDate fechaUltimaMantencion = (fechaSql != null) ? fechaSql.toLocalDate() : null;
+                String estadoConsola = rs.getString("estado de consola");
+                int idDuenio = rs.getInt("idDuenio");
 
-                Vivienda vs;
-                if ("Departamento".equalsIgnoreCase(tipo)) {
-                    int piso = rs.getInt(6);
-                    boolean gasto_comun = rs.getBoolean(7);
-                    boolean estacionamiento_asignado = rs.getBoolean(8);
-                    vs = new Departamento(id, tipo, codigo, superficie, habitacion, piso, gasto_comun, estacionamiento_asignado);
-                } else {
-                    boolean tienepatio = rs.getBoolean(9);
-                    vs = new Casa(id, tipo, codigo, superficie, habitacion, tienepatio);
+                Consola c = null;
+
+                if ("Portatil".equalsIgnoreCase(tipo)) {
+                    boolean seConectaTv = rs.getBoolean("es conectable a Tv");
+                    String estadoBateria = rs.getString("estado bateria consola portatil");
+                    String estadoPantalla = rs.getString("estado pantalla consola portatil");
+                    c = new Portatil(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
+                } else if ("Mesa".equalsIgnoreCase(tipo)) {
+                    int cantidadControles = rs.getInt("Cantidad de controles consola de mesa");
+                    boolean lectorDisco = rs.getBoolean("Tiene lector de disco");
+                    c = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, cantidadControles, lectorDisco);
+                } else if ("Anclada Piso".equalsIgnoreCase(tipo)) {
+                    String estadoControles = rs.getString("Estado de controles de consola de piso");
+                    c = new AnPiso(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, estadoControles);
                 }
-                viviendas.add(vs);
+
+                if (c != null) {
+                    c.setIdConsola(idConsola);
+                    c.setIdDuenio(idDuenio);
+                    consolas.add(c);
+                }
             }
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
@@ -238,34 +295,49 @@ public class PlayNowRepository {
                 coneLocal.close();
             }
         }
-        return viviendas;
+        return consolas;
     }
 
-    public Vivienda obtenerVivienda(int id) throws SQLException {
-        Vivienda vivienda = null;
+    public Consola obtenerConsola(int idConsola) throws SQLException {
+        Consola consola = null;
         try {
             coneLocal = new Conexion().getCone();
             String sql = """
-               SELECT * FROM vivienda WHERE id = ?
+               SELECT * FROM consola WHERE idConsola = ?
                """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
-            ps.setInt(1, id);
+            ps.setInt(1, idConsola);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                String tipo = rs.getString(2);
-                String codigo = rs.getString(3);
-                double superficie = rs.getDouble(4);
-                double habitacion = rs.getDouble(5);
+                String nombre = rs.getString("nombre de la consola");
+                String tipo = rs.getString("tipo");
+                String codigo = rs.getString("codigo de fabrica");
+                String marca = rs.getString("marca");
+                int anioFab = rs.getInt("año de fabricacion");
+                String modelo = rs.getString("modelo");
+                java.sql.Date fechaSql = rs.getDate("fecha ultima mantencion");
+                LocalDate fechaUltimaMantencion = (fechaSql != null) ? fechaSql.toLocalDate() : null;
+                String estadoConsola = rs.getString("estado de consola");
+                int idDuenio = rs.getInt("idDuenio");
 
-                if ("Departamento".equalsIgnoreCase(tipo)) {
-                    int piso = rs.getInt(6);
-                    boolean gasto_comun = rs.getBoolean(7);
-                    boolean estacionamiento_asignado = rs.getBoolean(8);
-                    vivienda = new Departamento(id, tipo, codigo, superficie, habitacion, piso, gasto_comun, estacionamiento_asignado);
-                } else {
-                    boolean tienepatio = rs.getBoolean(9);
-                    vivienda = new Casa(id, tipo, codigo, superficie, habitacion, tienepatio);
+                if ("Portatil".equalsIgnoreCase(tipo)) {
+                    boolean seConectaTv = rs.getBoolean("es conectable a Tv");
+                    String estadoBateria = rs.getString("estado bateria consola portatil");
+                    String estadoPantalla = rs.getString("estado pantalla consola portatil");
+                    consola = new Portatil(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
+                } else if ("Mesa".equalsIgnoreCase(tipo)) {
+                    int cantidadControles = rs.getInt("Cantidad de controles consola de mesa");
+                    boolean lectorDisco = rs.getBoolean("Tiene lector de disco");
+                    consola = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, cantidadControles, lectorDisco);
+                } else if ("Anclada Piso".equalsIgnoreCase(tipo)) {
+                    String estadoControles = rs.getString("Estado de controles de consola de piso");
+                    consola = new AnPiso(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, estadoControles);
+                }
+
+                if (consola != null) {
+                    consola.setIdConsola(idConsola);
+                    consola.setIdDuenio(idDuenio);
                 }
             }
         } catch (Exception ex) {
@@ -275,7 +347,7 @@ public class PlayNowRepository {
                 coneLocal.close();
             }
         }
-        return vivienda;
+        return consola;
     }
 
 }

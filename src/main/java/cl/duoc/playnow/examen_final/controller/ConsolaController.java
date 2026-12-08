@@ -104,24 +104,14 @@ public class ConsolaController {
 
     @FXML
     private void agregarDuenio() {
-        habilitarCamposMesa(true);
+        habilitarCamposDuenio(true);
     }
 
     @FXML
     private void guardarDuenio() {
         try {
-            String Duenio = comboBoxIdDuenio.getValue();
-            if (Duenio == null || Duenio.isEmpty()) {
-                mostrarMensaje("Debe seleccionar un Dueño para la Consola");
-                return;
-            }
-            if (Duenio.equals(Duenio)) {
-                mostrarMensaje("No se puede ingresar el mismo dueño dos veces");
-                return;
-            }
-
             Duenio d;
-            String rut = textFieldRutDuenio.getText();
+            String rut = textFieldRutDuenio.getText(); //**limpiar variables despues de grabar
             String nombre = textFieldNombreDuenio.getText();
             LocalDate fechaNacimiento = datePickerFechaNacDuenio.getValue();
             int telefono = Integer.parseInt(textFieldTelefonoDuenio.getText());
@@ -206,12 +196,17 @@ public class ConsolaController {
                 return;
             }
 
-            Consola c;
+            LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
+            if (fechaUltimaMantencion == null) {
+                mostrarMensaje("Debe seleccionar la fecha de última mantención");
+                return;
+            }
+
+            Consola c = null;
             String codigo = textFieldCodigo.getText();
             String marca = textFieldMarca.getText();
             int anioFab = Integer.parseInt(textFieldAnioFab.getText());
             String modelo = textFieldModelo.getText();
-            LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
             String nombreConsola = textFieldNombreConsola.getText();
             String estadoConsola = textFieldEstadoConsola.getText();
 
@@ -219,35 +214,38 @@ public class ConsolaController {
                 boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
                 String estadoBateria = textFieldEstadoBateria.getText();
                 String estadoPantalla = textFieldEstadoPantalla.getText();
-                c = new Portatil(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
-                if (checkBoxSeConcetaTv.isSelected()) {
+                c = new Portatil(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, seConectaTv, estadoBateria, estadoPantalla);
+                if (seConectaTv) {
                     ((Portatil) c).calcularCostoMantencion();
                 }
             } else if ("Mesa".equals(tipoConsola)) {
                 int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
                 boolean lectorDisco = checkBoxLectorDisco.isSelected();
-                c = new Mesa(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco);
+                c = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco);
             } else if ("Anclada Piso".equals(tipoConsola)) {
-                String estadoControles = textFieldEstadoConsola.getText();
-                c = new AnPiso(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles);
+                String estadoControles = textFieldEstadoControles.getText(); // Revisa que este fx:id coincida con tu FXML
+                c = new AnPiso(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles);
+            } else {
+                mostrarMensaje("Tipo de consola no válido");
+                return;
             }
+
             boolean resp = new PlayNowRepository().modificarConsola(c);
-            if (resp){
+            if (resp) {
                 mostrarMensaje("Consola Modificada!");
                 limpiar();
                 cargarTabla();
-            }else{
+                buttonModificar.setDisable(true);
+                buttonGuardar.setDisable(false);
+            } else {
                 mostrarMensaje("Consola no encontrada");
             }
-            buttonModificar.setDisable(true);
-            buttonGuardar.setDisable(false);
         } catch (NumberFormatException ex) {
             mostrarMensaje("Debe escribir números en campos numéricos");
         } catch (Exception ex) {
             mostrarMensaje(ex.getMessage());
         }
     }
-
     @FXML
     private void eliminarConsola() {
         try {
@@ -378,9 +376,9 @@ public class ConsolaController {
     }
 
     public void habilitarCamposDuenio(boolean duenio) {
-        textFieldTelefonoDuenio.setDisable(duenio);
-        textFieldRutDuenio.setDisable(duenio);
-        textFieldNombreDuenio.setDisable(duenio);
-        datePickerFechaNacDuenio.setDisable(duenio);
+        textFieldTelefonoDuenio.setDisable(!duenio);
+        textFieldRutDuenio.setDisable(!duenio);
+        textFieldNombreDuenio.setDisable(!duenio);
+        datePickerFechaNacDuenio.setDisable(!duenio);
     }
 }
