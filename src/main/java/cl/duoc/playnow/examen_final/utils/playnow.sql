@@ -17,11 +17,14 @@ CREATE TABLE consola.playNow(
     estadoBateria_portatil VARCHAR(50) NULL,
     estadoPantalla_portatil VARCHAR(50) NULL,
     conectableTv BOOLEAN NULL,
-    estadoControlesConsPiso VARCHAR(50) NULL
+    estadoControlesConsPiso VARCHAR(50) NULL,
+    idDuenio INT NOT NULL,
+    unidadRegistro CHAR NOT NULL
 );
 
 CREATE TABLE duenio.playNow(
-    rut VARCHAR(50) PRIMARY KEY,
+    idDuenio INT PRIMARY KEY,
+    rut VARCHAR(50) UNIQUE NOT NULL,
     nombreCompleto VARCHAR(50) NOT NULL,
     telefono INT NOT NULL,
     fecNac DATE NOT NULL

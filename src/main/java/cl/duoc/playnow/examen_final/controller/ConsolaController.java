@@ -1,9 +1,6 @@
 package cl.duoc.playnow.examen_final.controller;
 
-import cl.duoc.playnow.examen_final.model.AnPiso;
-import cl.duoc.playnow.examen_final.model.Consola;
-import cl.duoc.playnow.examen_final.model.Mesa;
-import cl.duoc.playnow.examen_final.model.Portatil;
+import cl.duoc.playnow.examen_final.model.*;
 import cl.duoc.playnow.examen_final.repository.PlayNowRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -68,16 +65,29 @@ public class ConsolaController {
     public Label labelFechaUltimaMantencion;
     public Label labelEstadoConsola;
     public TextField textFieldEstadoConsola;
+    public Label labelIdDuenio;
+    public ComboBox<String> comboBoxIdDuenio;
+    public Label labelDatosDuenio;
+    public Label labelNombreDuenio;
+    public TextField textFieldNombreDuenio;
+    public Label labelRutDuenio;
+    public TextField textFieldRutDuenio;
+    public Label labelTelefonoDuenio;
+    public TextField textFieldTelefonoDuenio;
+    public DatePicker datePickerFechaNacDuenio;
+    public Label labelFechaNacDuenio;
+    public Button buttonGuardarDuenio;
+    public Button buttonAgregarDuenio;
 
 
     @FXML
     private void initialize() {
         cargarTabla();
-        comboBoxTipo.getItems().setAll("Portatil","Mesa", "Anclada Piso");
+        comboBoxTipo.getItems().setAll("Portatil", "Mesa", "Anclada Piso");
         comboBoxTipo.setOnAction(e -> {
             String tipo = comboBoxTipo.getValue();
             if ("Portatil".equals(tipo)) {
-                habilitarCamposPortatil(true );
+                habilitarCamposPortatil(true);
                 habilitarCamposMesa(false);
                 habilitarCamposAnPiso(false);
             } else if ("Mesa".equals(tipo)) {
@@ -85,11 +95,53 @@ public class ConsolaController {
                 habilitarCamposAnPiso(false);
                 habilitarCamposAnPiso(false);
             } else if ("Anclada Piso".equals(tipo)) {
-            habilitarCamposAnPiso(true);
-            habilitarCamposMesa(false);
-            habilitarCamposPortatil(false);
-        }
+                habilitarCamposAnPiso(true);
+                habilitarCamposMesa(false);
+                habilitarCamposPortatil(false);
+            }
         });
+    }
+
+    @FXML
+    private void agregarDuenio() {
+        habilitarCamposMesa(true);
+    }
+
+    @FXML
+    private void guardarDuenio() {
+        try {
+            String Duenio = comboBoxIdDuenio.getValue();
+            if (Duenio == null || Duenio.isEmpty()) {
+                mostrarMensaje("Debe seleccionar un Dueño para la Consola");
+                return;
+            }
+            if (Duenio.equals(Duenio)) {
+                mostrarMensaje("No se puede ingresar el mismo dueño dos veces");
+                return;
+            }
+
+            Duenio d;
+            String rut = textFieldRutDuenio.getText();
+            String nombre = textFieldNombreDuenio.getText();
+            LocalDate fechaNacimiento = datePickerFechaNacDuenio.getValue();
+            int telefono = Integer.parseInt(textFieldTelefonoDuenio.getText());
+
+            d = new Duenio(rut, nombre, telefono, fechaNacimiento);
+            /* ↓ Inicio de tu código ↓ */
+            boolean resp = new PlayNowRepository().agregarDuenio(d);
+            if (resp){
+                mostrarMensaje("Dueño agregado!");
+                limpiar();
+                cargarTabla();
+            }else{
+                mostrarMensaje("Dueño no agregado.");
+            }
+            /* ↑ Fin de tu código ↑ */
+        } catch (NumberFormatException ex) {
+            mostrarMensaje("Debe escribir números en campos numéricos");
+        } catch (Exception ex) {
+            mostrarMensaje(ex.getMessage());
+        }
     }
 
     @FXML
@@ -101,7 +153,7 @@ public class ConsolaController {
                 return;
             }
 
-            Consola c;
+            Consola c = null;
             String codigo = textFieldCodigo.getText();
             String marca = textFieldMarca.getText();
             String anioFab = textFieldAnioFab.getText();
@@ -126,16 +178,18 @@ public class ConsolaController {
                 String estadoControles = textFieldEstadoConsola.getText();
                 c = new AnPiso(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles);
             }
-            /* ↓ Inicio de tu código ↓ */
-            boolean resp = new PlayNowRepository().agregarConsola(c);
-            if (resp){
-                mostrarMensaje("Consola agregada!");
-                limpiar();
-                cargarTabla();
-            }else{
-                mostrarMensaje("Consola no encontrada");
+            try {
+                boolean resp = new PlayNowRepository().agregarConsola(c);
+                if (resp) {
+                    mostrarMensaje("Consola agregada!");
+                    limpiar();
+                    cargarTabla();
+                } else {
+                    mostrarMensaje("No se pudo agregar la consola (verifique el límite por dueño o código duplicado).");
+                }
+            } catch (SQLException ex) {
+                mostrarMensaje("Error de base de datos: " + ex.getMessage());
             }
-            /* ↑ Fin de tu código ↑ */
         } catch (NumberFormatException ex) {
             mostrarMensaje("Debe escribir números en campos numéricos");
         } catch (Exception ex) {
@@ -321,5 +375,12 @@ public class ConsolaController {
         textFieldEstadoPantalla.setDisable(piso);
         textFieldEstadoControles.setDisable(!piso);
         textFieldCantidadControles.setDisable(piso);
+    }
+
+    public void habilitarCamposDuenio(boolean duenio) {
+        textFieldTelefonoDuenio.setDisable(duenio);
+        textFieldRutDuenio.setDisable(duenio);
+        textFieldNombreDuenio.setDisable(duenio);
+        datePickerFechaNacDuenio.setDisable(duenio);
     }
 }

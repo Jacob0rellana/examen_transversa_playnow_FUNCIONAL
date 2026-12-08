@@ -17,13 +17,15 @@ public abstract class Consola{
     protected LocalDate fecha_ultima_mantencion;
     protected String nombreConsola;
     protected String estadoConsola;
+    protected int idDuenio;
+
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
     protected Consola() {
     }
 
-    public Consola(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola) {
+    public Consola(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int idDuenio) {
         this.idConsola = idConsola;
         this.codigoFabrica = codigoFabrica;
         this.marca = marca;
@@ -32,6 +34,7 @@ public abstract class Consola{
         this.fecha_ultima_mantencion = fecha_ultima_mantencion;
         this.nombreConsola = nombreConsola;
         this.estadoConsola = estadoConsola;
+        this.idDuenio = idDuenio;
     }
 
     public int getIdConsola() {
@@ -118,6 +121,14 @@ public abstract class Consola{
             throw new IllegalArgumentException( "El estadoConsola de la consola no puede ser nulo." + '\'' +  "Debe ser uno de los siguientes: Recibido, En Revisión, En Mantenimiento, Mantenimiento Completo, Obsoleto, Reparable, Reparado, En Funcionamiento U Activo.");
         }
         this.estadoConsola = estadoConsola;
+    }
+
+    public int getIdDuenio() {
+        return idDuenio;
+    }
+
+    public void setIdDuenio(int idDuenio) {
+        this.idDuenio = idDuenio;
     }
 
     /**
