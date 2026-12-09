@@ -19,19 +19,14 @@ public class Mesa extends Consola implements CostoMantencion {
      * Constructor sin parámetros, requerido para reconstruir objetos.
      */
 
-    public Mesa(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
-    }
-
-    public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int idDuenio, int cantidadControles, boolean lectorDisco) {
-        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola, idDuenio);
+    public Mesa(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, String rutDuenioConsola, int cantidadControles, boolean lectorDisco) {
+        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola, rutDuenioConsola);
         this.cantidadControles = cantidadControles;
         this.lectorDisco = lectorDisco;
     }
 
-    public Mesa(String codigo, String marca, int anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
-    }
-
-    public Mesa(String codigo, String marca, int anioFab, String modelo, Date fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco) {
+    public Mesa(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, int cantidadControles, boolean lectorDisco, String rutDuenio) {
+        this(0, codigo, marca, Integer.parseInt(anioFab.trim()), modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, rutDuenio, cantidadControles, lectorDisco);
     }
 
     public int getCantidadControles() {

@@ -13,7 +13,6 @@
                         <Font name="System Bold" size="17.0" />
                     </font>
                 </Label>
-                <Label fx:id="labelId" layoutX="28.0" layoutY="36.0" text="ID" />
                 <Label fx:id="labelCodigo" layoutX="28.0" layoutY="66.0" text="Código de fabrica" />
                 <Label fx:id="labelTipo" layoutX="28.0" layoutY="96.0" text="Tipo" />
                 <Label fx:id="labelMarca" layoutX="311.0" layoutY="37.0" text="Marca" />
@@ -47,11 +46,11 @@
                   <TableColumn fx:id="tableColumnEstadoBateria" prefWidth="90.0" text="Estado Bateria" />
                   <TableColumn fx:id="tableColumnEstadoPantalla" prefWidth="89.20001220703125" text="Estado Pant." />
                   <TableColumn fx:id="tableColumnCantidadControles" prefWidth="99.20001220703125" text="Cantidad Cont." />
-                  <TableColumn fx:id="tableColumnEstadoControles" prefWidth="109.5999755859375" text="Estado Cont." />
-                  <TableColumn fx:id="tableColumnCostoMantencion" prefWidth="432.0" text="Costo Mantencion" />
+                  <TableColumn fx:id="tableColumnEstadoControles" minWidth="0.0" prefWidth="168.7999267578125" text="Estado Cont." />
+                  <TableColumn fx:id="tableColumnCostoMantencion" prefWidth="138.4000244140625" text="Costo Mantencion" />
+                  <TableColumn fx:id="tableColumnRutDuenioConsola" prefWidth="223.0" text="Rut Dueño" />
                     </columns>
                 </TableView>
-                <TextField fx:id="textFieldId" editable="false" layoutX="184.0" layoutY="32.0" prefHeight="25.0" prefWidth="102.0" />
                 <TextField fx:id="textFieldCodigo" layoutX="184.0" layoutY="62.0" prefHeight="25.0" prefWidth="102.0" />
                 <ComboBox fx:id="comboBoxTipo" layoutX="184.0" layoutY="92.0" prefHeight="25.0" prefWidth="102.0" />
                 <TextField fx:id="textFieldMarca" layoutX="467.0" layoutY="33.0" prefHeight="25.0" prefWidth="102.0" />
@@ -70,7 +69,6 @@
             <Label fx:id="labelNombreConsola" layoutX="632.0" layoutY="64.0" prefHeight="17.0" prefWidth="135.0" text="Nombre De la Consola" />
             <TextField fx:id="textFieldNombreConsola" layoutX="784.0" layoutY="60.0" prefHeight="25.0" prefWidth="175.0" />
             <Label fx:id="labelEstadoConsola" layoutX="635.0" layoutY="94.0" prefHeight="17.0" prefWidth="135.0" text="Estado De la Consola" />
-            <TextField fx:id="textFieldEstadoConsola" layoutX="784.0" layoutY="90.0" prefHeight="25.0" prefWidth="175.0" />
             <Label fx:id="labelEstadoPantalla" layoutX="226.0" layoutY="294.0" prefHeight="17.0" prefWidth="87.0" text="Estado Pantalla" />
             <TextField fx:id="textFieldEstadoPantalla" disable="true" layoutX="321.0" layoutY="290.0" prefHeight="25.0" prefWidth="102.0" />
             <Label fx:id="labelCantidadControles" layoutX="16.0" layoutY="364.0" text="Cantidad de Controles" />
@@ -83,8 +81,7 @@
             <Label fx:id="labelEstadoControles" layoutX="22.0" layoutY="428.0" text="Estado de Controles" />
             <TextField fx:id="textFieldEstadoControles" disable="true" layoutX="151.0" layoutY="424.0" prefHeight="25.0" prefWidth="102.0" />
             <Separator layoutX="10.0" layoutY="449.0" prefHeight="18.0" prefWidth="1535.0" />
-            <Label fx:id="labelIdDuenio" layoutX="993.0" layoutY="37.0" text="ID Dueño" />
-            <ComboBox fx:id="comboBoxIdDuenio" layoutX="1053.0" layoutY="33.0" prefHeight="25.0" prefWidth="102.0" />
+            <Label fx:id="labelRutDuenio" layoutX="33.0" layoutY="36.0" text="Rut Dueño" />
             <Label fx:id="labelDatosDuenio" layoutX="16.0" layoutY="151.0" prefHeight="19.0" prefWidth="186.0" text="Datos del Dueño">
                <font>
                   <Font name="System Bold" size="13.0" />
@@ -93,7 +90,7 @@
             <Separator layoutX="14.0" layoutY="255.0" prefHeight="12.0" prefWidth="1533.0" />
             <Label fx:id="labelNombreDuenio" layoutX="226.0" layoutY="183.0" text="Nombre Dueño" />
             <TextField fx:id="textFieldNombreDuenio" disable="true" layoutX="323.0" layoutY="179.0" prefHeight="25.0" prefWidth="102.0" />
-            <Label fx:id="labelRutDuenio" layoutX="226.0" layoutY="223.0" text="Rut Dueño" />
+            <Label fx:id="labelRutDuenioConsola" layoutX="226.0" layoutY="223.0" text="Rut Dueño" />
             <TextField fx:id="textFieldRutDuenio" disable="true" layoutX="323.0" layoutY="219.0" prefHeight="25.0" prefWidth="102.0" />
             <Label fx:id="labelTelefonoDuenio" layoutX="492.0" layoutY="183.0" text="Telefono Dueño" />
             <TextField fx:id="textFieldTelefonoDuenio" disable="true" layoutX="597.0" layoutY="179.0" prefHeight="25.0" prefWidth="102.0" />
@@ -101,6 +98,8 @@
             <Label fx:id="labelFechaNacDuenio" layoutX="490.0" layoutY="223.0" text="Fecha Nac Dueño" />
             <Button fx:id="buttonGuardarDuenio" layoutX="22.0" layoutY="219.0" mnemonicParsing="false" onAction="#guardarDuenio" prefHeight="25.0" prefWidth="117.0" text="Guardar Dueño" />
             <Button fx:id="buttonAgregarDuenio" layoutX="22.0" layoutY="179.0" mnemonicParsing="false" onAction="#agregarDuenio" prefHeight="25.0" prefWidth="117.0" text="Agregar Dueño" />
+            <ComboBox fx:id="comboBoxEstadoConsola" layoutX="784.0" layoutY="92.0" prefHeight="25.0" prefWidth="175.0" />
+            <TextField fx:id="textFieldRutDuenioConsola" layoutX="164.0" layoutY="33.0" prefHeight="25.0" prefWidth="125.0" />
             </children>
         </Pane>
     </center>

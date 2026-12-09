@@ -18,7 +18,7 @@ CREATE TABLE consola(
     estadoPantalla_portatil VARCHAR(50) NULL,
     conectableTv BOOLEAN NULL,
     estadoControlesConsPiso VARCHAR(50) NULL,
-    idDuenio INT NOT NULL,
+    rutDuenio VARCHAR(50) NOT NULL,
     unidadRegistro CHAR NOT NULL
 );
 

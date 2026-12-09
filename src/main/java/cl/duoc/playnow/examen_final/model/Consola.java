@@ -17,7 +17,7 @@ public abstract class Consola{
     protected LocalDate fecha_ultima_mantencion;
     protected String nombreConsola;
     protected String estadoConsola;
-    protected int idDuenio;
+    protected String rutDuenioConsola;
 
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
@@ -25,7 +25,7 @@ public abstract class Consola{
     protected Consola() {
     }
 
-    public Consola(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int idDuenio) {
+    public Consola(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, String rutDuenioConsola) {
         this.idConsola = idConsola;
         this.codigoFabrica = codigoFabrica;
         this.marca = marca;
@@ -34,7 +34,7 @@ public abstract class Consola{
         this.fecha_ultima_mantencion = fecha_ultima_mantencion;
         this.nombreConsola = nombreConsola;
         this.estadoConsola = estadoConsola;
-        this.idDuenio = idDuenio;
+        this.rutDuenioConsola = rutDuenioConsola;
     }
 
     public int getIdConsola() {
@@ -42,12 +42,11 @@ public abstract class Consola{
     }
 
     public void setIdConsola(int idConsola) {
-        if (idConsola > 0) {
-            throw new IllegalArgumentException("El id de la Consola debe ser mayor a 0");
+        if (idConsola <= 0) {
+            throw new IllegalArgumentException("El id de la Consola debe ser mayor a 0.");
         }
         this.idConsola = idConsola;
     }
-
     public String getCodigoFabrica() {
         return codigoFabrica;
     }
@@ -86,15 +85,14 @@ public abstract class Consola{
     }
 
     public void setModelo(String modelo) {
-        if (modelo.equalsIgnoreCase("Antiguo") || modelo.equalsIgnoreCase("Nuevo") ) {
-            this.modelo = modelo;
-        }else{
+        if (modelo != null && (modelo.equalsIgnoreCase("Antiguo") || modelo.equalsIgnoreCase("Nuevo"))) {
+            this.modelo = modelo.trim();
+        } else {
             throw new IllegalArgumentException("El modelo solo puede ser Antiguo o Nuevo.");
         }
     }
-
     public Date getFecha_ultima_mantencion() {
-        return Date.valueOf(fecha_ultima_mantencion);
+        return fecha_ultima_mantencion != null ? Date.valueOf(fecha_ultima_mantencion) : null;
     }
 
     public void setFecha_ultima_mantencion(LocalDate fecha_ultima_mantencion) {
@@ -117,18 +115,34 @@ public abstract class Consola{
     }
 
     public void setEstadoConsola(String estadoConsola) {
-        if (estadoConsola.equalsIgnoreCase("Recibido") || estadoConsola.equalsIgnoreCase("En Revisión") || estadoConsola.equalsIgnoreCase("En Mantenimiento") || estadoConsola.equalsIgnoreCase("Mantenimiento Completo") || estadoConsola.equalsIgnoreCase("Obsoleto") || estadoConsola.equalsIgnoreCase("Reparable") || estadoConsola.equalsIgnoreCase("Reparado") || estadoConsola.equalsIgnoreCase("En Funcionamiento") || estadoConsola.equalsIgnoreCase("Activo") ) {
-            throw new IllegalArgumentException( "El estadoConsola de la consola no puede ser nulo." + '\'' +  "Debe ser uno de los siguientes: Recibido, En Revisión, En Mantenimiento, Mantenimiento Completo, Obsoleto, Reparable, Reparado, En Funcionamiento U Activo.");
+        // CORREGIDO: se niega la condición (!) y se agrega control de null
+        boolean estadoValido = estadoConsola != null && (
+                estadoConsola.equalsIgnoreCase("Recibido")
+                        || estadoConsola.equalsIgnoreCase("En Revisión")
+                        || estadoConsola.equalsIgnoreCase("En Mantenimiento")
+                        || estadoConsola.equalsIgnoreCase("Mantenimiento Completo")
+                        || estadoConsola.equalsIgnoreCase("Obsoleto")
+                        || estadoConsola.equalsIgnoreCase("Reparable")
+                        || estadoConsola.equalsIgnoreCase("Reparado")
+                        || estadoConsola.equalsIgnoreCase("En Funcionamiento")
+                        || estadoConsola.equalsIgnoreCase("Activo")
+        );
+
+        if (!estadoValido) {
+            throw new IllegalArgumentException(
+                    "El estado de la consola no es válido. Debe ser: Recibido, En Revisión, En Mantenimiento, "
+                            + "Mantenimiento Completo, Obsoleto, Reparable, Reparado, En Funcionamiento o Activo."
+            );
         }
-        this.estadoConsola = estadoConsola;
+        this.estadoConsola = estadoConsola.trim();
     }
 
-    public int getIdDuenio() {
-        return idDuenio;
+    public String getRutDuenioConsola() {
+        return rutDuenioConsola;
     }
 
-    public void setIdDuenio(int idDuenio) {
-        this.idDuenio = idDuenio;
+    public void setRutDuenioConsola(String rutDuenioConsola) {
+        this.rutDuenioConsola = rutDuenioConsola;
     }
 
     /**

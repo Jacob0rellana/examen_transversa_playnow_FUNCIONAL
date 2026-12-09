@@ -16,18 +16,13 @@ public class AnPiso extends Consola implements CostoMantencion {
          * Constructor sin parámetros, requerido para reconstruir objetos.
          */
 
-     public AnPiso(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
-     }
+        public AnPiso(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, String rutDuenioConsola, String estadoControles) {
+            super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola, rutDuenioConsola);
+            this.estadoControles = estadoControles;
+        }
 
-    public AnPiso(int idConsola, String codigoFabrica, String marca, int anioFabricacion, String modelo, LocalDate fecha_ultima_mantencion, String nombreConsola, String estadoConsola, int idDuenio, String estadoControles) {
-        super(idConsola, codigoFabrica, marca, anioFabricacion, modelo, fecha_ultima_mantencion, nombreConsola, estadoConsola, idDuenio);
-        this.estadoControles = estadoControles;
-    }
-
-    public AnPiso(String codigo, String marca, int anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
-    }
-
-    public AnPiso(String codigo, String marca, int anioFab, String modelo, Date fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles) {
+    public AnPiso(String codigo, String marca, String anioFab, String modelo, LocalDate fechaUltimaMantencion, String nombreConsola, String estadoConsola, String estadoControles, String rutDuenio) {
+        this(0, codigo, marca, Integer.parseInt(anioFab.trim()), modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, rutDuenio, estadoControles);
     }
 
 
