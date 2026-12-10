@@ -18,6 +18,7 @@ public abstract class Consola{
     protected String nombreConsola;
     protected String estadoConsola;
     protected String rutDuenioConsola;
+    protected boolean tieneDescuento;
 
     /**
      * Constructor sin parámetros, requerido para reconstruir objetos.
@@ -74,8 +75,8 @@ public abstract class Consola{
     }
 
     public void setAnioFabricacion(int anioFabricacion) {
-        if (anioFabricacion < 1970 || anioFabricacion >= 2027) {
-            throw new IllegalArgumentException("El año de fabricacion no puede ser menor a 1971 y mayor a 2027.");
+        if (anioFabricacion < 1970) {
+            throw new IllegalArgumentException("El año de fabricacion no puede ser menor a 1971.");
         }
         this.anioFabricacion = anioFabricacion;
     }
@@ -115,7 +116,6 @@ public abstract class Consola{
     }
 
     public void setEstadoConsola(String estadoConsola) {
-        // CORREGIDO: se niega la condición (!) y se agrega control de null
         boolean estadoValido = estadoConsola != null && (
                 estadoConsola.equalsIgnoreCase("Recibido")
                         || estadoConsola.equalsIgnoreCase("En Revisión")
@@ -150,6 +150,15 @@ public abstract class Consola{
      *
      * @return costo de la mantencion en pesos
      */
+
+    public boolean isTieneDescuento() {
+        return tieneDescuento;
+    }
+
+    public void setTieneDescuento(boolean tieneDescuento) {
+        this.tieneDescuento = tieneDescuento;
+    }
+
     public abstract double calcularCosto();
 
     public double getCosto(){ return calcularCosto();

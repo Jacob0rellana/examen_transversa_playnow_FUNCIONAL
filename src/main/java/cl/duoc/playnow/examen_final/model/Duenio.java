@@ -46,6 +46,9 @@ import java.time.LocalDate;
      }
 
      public void setTelefono(int telefono) {
+        if (telefono < 8 || telefono > 10) {
+            throw new IllegalArgumentException("La telefono debe ser de 9 digitos");
+        }
          this.telefono = telefono;
      }
 

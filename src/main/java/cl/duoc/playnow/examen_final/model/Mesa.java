@@ -34,6 +34,9 @@ public class Mesa extends Consola implements CostoMantencion {
     }
 
     public void setCantidadControles(int cantidadControles) {
+        if (cantidadControles <= 0) {
+            throw new IllegalArgumentException("El cantidad de controles no puede ser menor que 1");
+        }
         this.cantidadControles = cantidadControles;
     }
 

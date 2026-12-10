@@ -43,12 +43,14 @@
                   <TableColumn fx:id="tableColumnFecUltMant" prefWidth="104.19998168945312" text="Fecha Ult. Mant." />
                   <TableColumn fx:id="tableColumnNombreConsola" prefWidth="97.0" text="Nombre Cons" />
                   <TableColumn fx:id="tableColumnEstadoConsola" prefWidth="93.0" text="Estado Cons" />
-                  <TableColumn fx:id="tableColumnEstadoBateria" prefWidth="90.0" text="Estado Bateria" />
-                  <TableColumn fx:id="tableColumnEstadoPantalla" prefWidth="89.20001220703125" text="Estado Pant." />
-                  <TableColumn fx:id="tableColumnCantidadControles" prefWidth="99.20001220703125" text="Cantidad Cont." />
-                  <TableColumn fx:id="tableColumnEstadoControles" minWidth="0.0" prefWidth="168.7999267578125" text="Estado Cont." />
-                  <TableColumn fx:id="tableColumnCostoMantencion" prefWidth="138.4000244140625" text="Costo Mantencion" />
-                  <TableColumn fx:id="tableColumnRutDuenioConsola" prefWidth="223.0" text="Rut Dueño" />
+                  <TableColumn fx:id="tableColumnEstadoBateria" prefWidth="67.39996337890625" text="Estado Bateria" />
+                  <TableColumn fx:id="tableColumnEstadoPantalla" prefWidth="69.800048828125" text="Estado Pant." />
+                  <TableColumn fx:id="tableColumnCantidadControles" prefWidth="81.79998779296875" text="Cantidad Cont." />
+                  <TableColumn fx:id="tableColumnEstadoControles" minWidth="0.0" prefWidth="114.20001220703125" text="Estado Cont." />
+                  <TableColumn fx:id="tableColumnSeConectaTv" prefWidth="50.4000244140625" text="SeConecTv" />
+                  <TableColumn fx:id="tableColumnTieneLecDisco" prefWidth="71.2000732421875" text="TieneLecDisco" />
+                  <TableColumn fx:id="tableColumnCostoMantencion" prefWidth="175.199951171875" text="Costo Mantencion" />
+                  <TableColumn fx:id="tableColumnRutDuenioConsola" prefWidth="226.4000244140625" text="Rut Dueño" />
                     </columns>
                 </TableView>
                 <TextField fx:id="textFieldCodigo" layoutX="184.0" layoutY="62.0" prefHeight="25.0" prefWidth="102.0" />

@@ -49,84 +49,93 @@ public class PlayNowRepository {
         try {
             coneLocal = new Conexion().getCone();
 
-            //1. Validar que la consola traiga un RUT
+            // 1. Validar que la consola traiga un RUT
             if (c.getRutDuenioConsola() == null || c.getRutDuenioConsola().isBlank()) {
                 throw new SQLException("Debe ingresar o seleccionar el RUT del dueño.");
             }
+            String rutLimpio = c.getRutDuenioConsola().trim();
 
-            //2. Consultar si el RUT existe en la tabla duenio
+            // 2. Consultar si el RUT existe en la tabla duenio
             String sqlRutDuenio = "SELECT rut FROM duenio WHERE rut = ?";
-            PreparedStatement psRut = coneLocal.prepareStatement(sqlRutDuenio);
-            psRut.setString(1, c.getRutDuenioConsola().trim());
-            ResultSet rsRut = psRut.executeQuery();
-
-            //rsRut.next() es true si encontró coincidencia; false si no existe en duenio
-            if (!rsRut.next()) {
-                throw new SQLException("Error: el RUT " + c.getRutDuenioConsola() + " no está registrado en la tabla de dueños.");
+            try (PreparedStatement psRut = coneLocal.prepareStatement(sqlRutDuenio)) {
+                psRut.setString(1, rutLimpio);
+                try (ResultSet rsRut = psRut.executeQuery()) {
+                    if (!rsRut.next()) {
+                        throw new SQLException("Error: El rut que indico no esta ingresado.");
+                    }
+                }
             }
 
-            //Ejecutar el INSERT con todas las columnas de consola
+            // 3. Restringir máximo 3 consolas por RUT de dueño
+            String sqlConteo = "SELECT COUNT(*) AS total FROM consola WHERE rutDuenio = ?";
+            try (PreparedStatement psConteo = coneLocal.prepareStatement(sqlConteo)) {
+                psConteo.setString(1, rutLimpio);
+                try (ResultSet rsConteo = psConteo.executeQuery()) {
+                    if (rsConteo.next() && rsConteo.getInt("total") >= 3) {
+                        throw new SQLException("Error: No se puede ingresar mas de 3 consolas.");
+                    }
+                }
+            }
+
+            // 4. Ejecutar el INSERT con todas las columnas de consola
             String sqlInsert = """
-                INSERT INTO consola (
-                    nombre,
-                    tipo,
-                    codigoFabrica,
-                    marca,
-                    anioFabricacion,
-                    modelo,
-                    fechaUltimaMantencion,
-                    estadoConsola,
-                    cantidadControles,
-                    tieneLector_disco,
-                    estadoBateria_portatil,
-                    estadoPantalla_portatil,
-                    conectableTv,
-                    estadoControlesConsPiso,
-                    rutDuenio,
-                    unidadRegistro
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
-                """;
+            INSERT INTO consola (
+                nombre,
+                tipo,
+                codigoFabrica,
+                marca,
+                anioFabricacion,
+                modelo,
+                fechaUltimaMantencion,
+                estadoConsola,
+                cantidadControles,
+                tieneLector_disco,
+                estadoBateria_portatil,
+                estadoPantalla_portatil,
+                conectableTv,
+                estadoControlesConsPiso,
+                rutDuenio,
+                unidadRegistro
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+            """;
 
-            PreparedStatement psInsert = coneLocal.prepareStatement(sqlInsert);
+            try (PreparedStatement psInsert = coneLocal.prepareStatement(sqlInsert)) {
+                // Campos obligatorios comunes (NOT NULL)
+                psInsert.setString(1, c.getNombreConsola());
+                psInsert.setString(2, c.getTipo());
+                psInsert.setString(3, c.getCodigoFabrica());
+                psInsert.setString(4, c.getMarca());
+                psInsert.setInt(5, c.getAnioFabricacion());
+                psInsert.setString(6, c.getModelo());
+                psInsert.setDate(7, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate()));
+                psInsert.setString(8, c.getEstadoConsola());
 
-            // Campos obligatorios comunes (NOT NULL)
-            psInsert.setString(1, c.getNombreConsola());
-            psInsert.setString(2, c.getTipo());
-            psInsert.setString(3, c.getCodigoFabrica());
-            psInsert.setString(4, c.getMarca());
-            psInsert.setInt(5, c.getAnioFabricacion());
-            psInsert.setString(6, c.getModelo());
-            psInsert.setDate(7, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate())); // Si es LocalDate
-            psInsert.setString(8, c.getEstadoConsola());
+                // Inicializar los campos opcionales (NULL) por defecto
+                psInsert.setNull(9, java.sql.Types.INTEGER);
+                psInsert.setNull(10, java.sql.Types.BOOLEAN);
+                psInsert.setNull(11, java.sql.Types.VARCHAR);
+                psInsert.setNull(12, java.sql.Types.VARCHAR);
+                psInsert.setNull(13, java.sql.Types.BOOLEAN);
+                psInsert.setNull(14, java.sql.Types.VARCHAR);
 
-            // Inicializar los campos opcionales (NULL) por defecto
-            psInsert.setNull(9, java.sql.Types.INTEGER);   // cantidadControles
-            psInsert.setNull(10, java.sql.Types.BOOLEAN);  // tieneLector_disco
-            psInsert.setNull(11, java.sql.Types.VARCHAR);  // estadoBateria_portatil
-            psInsert.setNull(12, java.sql.Types.VARCHAR);  // estadoPantalla_portatil
-            psInsert.setNull(13, java.sql.Types.BOOLEAN);  // conectableTv
-            psInsert.setNull(14, java.sql.Types.VARCHAR);  // estadoControlesConsPiso
+                // Rellenar solo los atributos según la subclase
+                if (c instanceof AnPiso p) {
+                    psInsert.setString(14, p.getEstadoControles());
+                } else if (c instanceof Portatil po) {
+                    psInsert.setString(11, po.getEstadoBateria());
+                    psInsert.setString(12, po.getEstadoPantalla());
+                    psInsert.setBoolean(13, po.isSeConectaTv());
+                } else if (c instanceof Mesa m) {
+                    psInsert.setInt(9, m.getCantidadControles());
+                    psInsert.setBoolean(10, m.isLectorDisco());
+                }
 
-            // Rellenar solo los atributos según la subclase (ajusta los nombres a tus clases hijas)
-            if (c instanceof AnPiso p) {
-                psInsert.setString(14, p.getEstadoControles());
-            } else if (c instanceof Portatil po) {
-                psInsert.setString(11, po.getEstadoBateria());
-                psInsert.setString(12, po.getEstadoPantalla());
-                psInsert.setBoolean(13, po.isSeConectaTv());
-            } else if (c instanceof Mesa m) {
-                psInsert.setInt(9, m.getCantidadControles());
-                psInsert.setBoolean(10, m.isLectorDisco());
+                // Usar el mismo rutLimpio que se validó
+                psInsert.setString(15, rutLimpio);
+
+                resp = psInsert.executeUpdate() > 0;
             }
-
-            // Campos obligatorios finales (NOT NULL)
-            psInsert.setString(15, c.getRutDuenioConsola());
-
-            resp = psInsert.executeUpdate() > 0;
-
-        } catch (Exception ex) {
-            System.err.println(ex.getMessage());
         } finally {
             if (coneLocal != null) {
                 coneLocal.close();
@@ -261,23 +270,29 @@ public class PlayNowRepository {
 
                 Consola c = null;
 
-                if ("Portatil".equalsIgnoreCase(tipo)) {
+                String tipoLimpio = (tipo != null) ? tipo.trim() : "";
+
+                if ("Portatil".equalsIgnoreCase(tipoLimpio) || "Portátil".equalsIgnoreCase(tipoLimpio)) {
                     boolean seConectaTv = rs.getBoolean("conectableTv");
                     String estadoBateria = rs.getString("estadoBateria_portatil");
                     String estadoPantalla = rs.getString("estadoPantalla_portatil");
                     c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
                             nombre, estadoConsola, rutDuenio, seConectaTv, estadoBateria, estadoPantalla);
 
-                } else if ("Mesa".equalsIgnoreCase(tipo)) {
+                } else if ("Mesa".equalsIgnoreCase(tipoLimpio)) {
                     int cantidadControles = rs.getInt("cantidadControles");
                     boolean lectorDisco = rs.getBoolean("tieneLector_disco");
                     c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
                             nombre, estadoConsola, rutDuenio, cantidadControles, lectorDisco);
 
-                } else if ("Anclada Piso".equalsIgnoreCase(tipo) || "AnPiso".equalsIgnoreCase(tipo)) {
+                } else if ("Anclada Piso".equalsIgnoreCase(tipoLimpio)
+                        || "AnPiso".equalsIgnoreCase(tipoLimpio)
+                        || "Anclada al Piso".equalsIgnoreCase(tipoLimpio)) {
                     String estadoControles = rs.getString("estadoControlesConsPiso");
                     c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
                             nombre, estadoConsola, rutDuenio, estadoControles);
+                } else {
+                    System.err.println("TIPO NO RECONOCIDO EN BD: [" + tipo + "]");
                 }
 
                 if (c != null) {
@@ -292,55 +307,59 @@ public class PlayNowRepository {
         return consolas;
     }
 
-    public Consola obtenerConsola(int idConsola) throws SQLException {
-        Consola consola = null;
+    public ArrayList<Consola> obtenerConsolasPorRut(String rutDuenio) throws SQLException {
+        ArrayList<Consola> consolas = new ArrayList<>();
         try {
             coneLocal = new Conexion().getCone();
-            String sql = """
-               SELECT * FROM consola WHERE idConsola = ?
-               """;
+            String sql = "SELECT * FROM consola WHERE rutDuenio = ? ORDER BY idConsola";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
-            ps.setInt(1, idConsola);
+            ps.setString(1, rutDuenio.trim());
             ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                String nombre = rs.getString("nombre de la consola");
+            while (rs.next()) {
+                int idConsola = rs.getInt("idConsola");
+                String nombre = rs.getString("nombre");
                 String tipo = rs.getString("tipo");
-                String codigo = rs.getString("codigo de fabrica");
+                String codigo = rs.getString("codigoFabrica");
                 String marca = rs.getString("marca");
-                String anioFab = String.valueOf(rs.getInt("año de fabricacion"));
+                int anioFab = rs.getInt("anioFabricacion");
                 String modelo = rs.getString("modelo");
-                java.sql.Date fechaSql = rs.getDate("fecha ultima mantencion");
+                java.sql.Date fechaSql = rs.getDate("fechaUltimaMantencion");
                 LocalDate fechaUltimaMantencion = (fechaSql != null) ? fechaSql.toLocalDate() : null;
-                String estadoConsola = rs.getString("estado de consola");
-                String rutDuenioConsola = rs.getString("rutDuenio");
+                String estadoConsola = rs.getString("estadoConsola");
+                String rut = rs.getString("rutDuenio");
 
-                if ("Portatil".equalsIgnoreCase(tipo)) {
-                    boolean seConectaTv = rs.getBoolean("es conectable a Tv");
-                    String estadoBateria = rs.getString("estado bateria consola portatil");
-                    String estadoPantalla = rs.getString("estado pantalla consola portatil");
-                    consola = new Portatil(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, seConectaTv, estadoBateria, estadoPantalla,rutDuenioConsola);
+                Consola c = null;
+
+                if ("Portatil".equalsIgnoreCase(tipo) || "Portátil".equalsIgnoreCase(tipo)) {
+                    boolean seConectaTv = rs.getBoolean("conectableTv");
+                    String estadoBateria = rs.getString("estadoBateria_portatil");
+                    String estadoPantalla = rs.getString("estadoPantalla_portatil");
+                    c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
+                            nombre, estadoConsola, rut, seConectaTv, estadoBateria, estadoPantalla);
+
                 } else if ("Mesa".equalsIgnoreCase(tipo)) {
-                    int cantidadControles = rs.getInt("Cantidad de controles consola de mesa");
-                    boolean lectorDisco = rs.getBoolean("Tiene lector de disco");
-                    consola = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, cantidadControles, lectorDisco, rutDuenioConsola);
-                } else if ("Anclada Piso".equalsIgnoreCase(tipo)) {
-                    String estadoControles = rs.getString("Estado de controles de consola de piso");
-                    consola = new AnPiso(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, estadoControles, rutDuenioConsola);
+                    int cantidadControles = rs.getInt("cantidadControles");
+                    boolean lectorDisco = rs.getBoolean("tieneLector_disco");
+                    c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
+                            nombre, estadoConsola, rut, cantidadControles, lectorDisco);
+
+                } else if ("Anclada Piso".equalsIgnoreCase(tipo) || "AnPiso".equalsIgnoreCase(tipo)) {
+                    String estadoControles = rs.getString("estadoControlesConsPiso");
+                    c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
+                            nombre, estadoConsola, rut, estadoControles);
                 }
 
-                if (consola != null) {
-                    consola.setIdConsola(idConsola);
+                if (c != null) {
+                    consolas.add(c);
                 }
             }
-        } catch (Exception ex) {
-            System.err.println(ex.getMessage());
         } finally {
             if (coneLocal != null) {
                 coneLocal.close();
             }
         }
-        return consola;
+        return consolas;
     }
 
 }
