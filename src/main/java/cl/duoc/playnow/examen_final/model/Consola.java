@@ -31,7 +31,7 @@ public abstract class Consola{
         this.codigoFabrica = codigoFabrica;
         this.marca = marca;
         this.anioFabricacion = anioFabricacion;
-        this.modelo = modelo;
+        setModelo(modelo);
         this.fecha_ultima_mantencion = fecha_ultima_mantencion;
         this.nombreConsola = nombreConsola;
         this.estadoConsola = estadoConsola;
@@ -44,7 +44,7 @@ public abstract class Consola{
 
     public void setIdConsola(int idConsola) {
         if (idConsola <= 0) {
-            throw new IllegalArgumentException("El id de la Consola debe ser mayor a 0.");
+            throw new IllegalArgumentException("El id de la Consola debe ser mayor a 0");
         }
         this.idConsola = idConsola;
     }
@@ -54,7 +54,7 @@ public abstract class Consola{
 
     public void setCodigoFabrica(String codigoFabrica) {
         if (codigoFabrica == null || codigoFabrica.trim().isEmpty()) {
-            throw new IllegalArgumentException("El código de fabrica no puede ser nulo ni vacío.");
+            throw new IllegalArgumentException("El código de fabrica no puede ser nulo ni estar vacio");
         }
         this.codigoFabrica = codigoFabrica.trim();
     }
@@ -65,7 +65,7 @@ public abstract class Consola{
 
     public void setMarca(String marca) {
         if (marca == null || marca.trim().isEmpty()) {
-            throw new IllegalArgumentException("La marca no puede ser nula.");
+            throw new IllegalArgumentException("La marca no puede estar vacia");
         }
         this.marca = marca;
     }
@@ -75,8 +75,10 @@ public abstract class Consola{
     }
 
     public void setAnioFabricacion(int anioFabricacion) {
-        if (anioFabricacion < 1970) {
-            throw new IllegalArgumentException("El año de fabricacion no puede ser menor a 1971.");
+        if (anioFabricacion <= 1970) {
+            throw new IllegalArgumentException(
+                    "El año de fabricacion de la consola no puede ser menor a 1970"
+            );
         }
         this.anioFabricacion = anioFabricacion;
     }
@@ -86,12 +88,13 @@ public abstract class Consola{
     }
 
     public void setModelo(String modelo) {
-        if (modelo != null && (modelo.equalsIgnoreCase("Antiguo") || modelo.equalsIgnoreCase("Nuevo"))) {
-            this.modelo = modelo.trim();
+        if (modelo != null && (modelo.equalsIgnoreCase("Nuevo") || modelo.equalsIgnoreCase("Antiguo"))) {
+            this.modelo = modelo.equalsIgnoreCase("Nuevo") ? "Nuevo" : "Antiguo";
         } else {
-            throw new IllegalArgumentException("El modelo solo puede ser Antiguo o Nuevo.");
+            throw new IllegalArgumentException("El modelo solo puede ser Nuevo o Antiguo.");
         }
     }
+
     public Date getFecha_ultima_mantencion() {
         return fecha_ultima_mantencion != null ? Date.valueOf(fecha_ultima_mantencion) : null;
     }
@@ -117,21 +120,12 @@ public abstract class Consola{
 
     public void setEstadoConsola(String estadoConsola) {
         boolean estadoValido = estadoConsola != null && (
-                estadoConsola.equalsIgnoreCase("Recibido")
-                        || estadoConsola.equalsIgnoreCase("En Revisión")
-                        || estadoConsola.equalsIgnoreCase("En Mantenimiento")
-                        || estadoConsola.equalsIgnoreCase("Mantenimiento Completo")
-                        || estadoConsola.equalsIgnoreCase("Obsoleto")
-                        || estadoConsola.equalsIgnoreCase("Reparable")
-                        || estadoConsola.equalsIgnoreCase("Reparado")
-                        || estadoConsola.equalsIgnoreCase("En Funcionamiento")
-                        || estadoConsola.equalsIgnoreCase("Activo")
+                estadoConsola.equalsIgnoreCase("Recibido") || estadoConsola.equalsIgnoreCase("En Revisión") || estadoConsola.equalsIgnoreCase("En Mantenimiento") || estadoConsola.equalsIgnoreCase("Mantenimiento Completo") || estadoConsola.equalsIgnoreCase("Obsoleto") || estadoConsola.equalsIgnoreCase("Reparable") || estadoConsola.equalsIgnoreCase("Reparado") || estadoConsola.equalsIgnoreCase("En Funcionamiento") || estadoConsola.equalsIgnoreCase("Activo")
         );
 
         if (!estadoValido) {
             throw new IllegalArgumentException(
-                    "El estado de la consola no es válido. Debe ser: Recibido, En Revisión, En Mantenimiento, "
-                            + "Mantenimiento Completo, Obsoleto, Reparable, Reparado, En Funcionamiento o Activo."
+                    "El estado de la consola solo puede ser: Recibido, En Revisión, En Mantenimiento, Mantenimiento Completo, Obsoleto, Reparable, Reparado, En Funcionamiento o Activo."
             );
         }
         this.estadoConsola = estadoConsola.trim();
@@ -145,11 +139,12 @@ public abstract class Consola{
         this.rutDuenioConsola = rutDuenioConsola;
     }
 
-    /**
-     * Calcula el costo de la mantencion según las reglas propias de cada tipo de consola.
-     *
-     * @return costo de la mantencion en pesos
-     */
+    private static final double DESCUENTO_POR_CANTIDAD = 0.90;
+
+    protected double aplicarDescuentoPorCantidad(double costoBase) {
+        return tieneDescuento
+                ? costoBase * DESCUENTO_POR_CANTIDAD : costoBase;
+    }
 
     public boolean isTieneDescuento() {
         return tieneDescuento;
@@ -165,7 +160,6 @@ public abstract class Consola{
     }
     /**
      * Retorna el nombre del tipo de consola (por ejemplo, "Mesa" o "Portatil").
-     *
      * @return tipo de consola
      */
     public abstract String getTipo();

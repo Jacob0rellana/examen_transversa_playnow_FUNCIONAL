@@ -81,11 +81,13 @@ public class ConsolaController {
     public TextField textFieldRutDuenioConsola;
     public TableColumn <Consola, Boolean> tableColumnTieneLecDisco;
     public TableColumn <Consola, Boolean> tableColumnSeConectaTv;
+    public Button buttonListarTodas;
 
 
     @FXML
     private void initialize() {
         cargarTabla();
+        configurarEstilosTabla();
         comboBoxEstadoConsola.getItems().setAll("Recibido", "En Revisión", "En Mantenimiento", "Mantenimiento Completo", "Obsoleto", "Reparable", "Reparado", "En Funcionamiento", "Activo");
         comboBoxTipo.getItems().setAll("Portatil", "Mesa", "Anclada Piso");
         comboBoxTipo.setOnAction(e -> {
@@ -109,6 +111,20 @@ public class ConsolaController {
             }
         });
 
+        tableViewConsolas.getSelectionModel().selectedItemProperty().addListener((observable, anterior, seleccionada) -> {
+            if (seleccionada != null) {
+
+                //cargamos los datos de la consola seleccionada
+                cargarConsolaEnFormulario(seleccionada);
+
+                //habitilamos el boton modificar para actualizar la consola que queremos modificar
+                buttonModificar.setDisable(false);
+
+                //deshabilitamos el boton guardar para evitar duplicados
+                buttonGuardar.setDisable(true);
+                mostrarMensaje("Consola seleccionada. Puede modificar sus datos.");
+            }
+        });
     }
 
     @FXML
@@ -121,7 +137,19 @@ public class ConsolaController {
         try {
             String rut = textFieldRutDuenio.getText().trim();
             String nombre = textFieldNombreDuenio.getText().trim();
+
             String telTexto = textFieldTelefonoDuenio.getText().trim();
+            if (telTexto.length() != 9) {
+                mostrarMensaje("El teléfono debe tener exactamente 9 dígitos.");
+                return;
+            }
+
+            for (int i = 0; i < telTexto.length(); i++) {
+                if (telTexto.charAt(i) < '0' || telTexto.charAt(i) > '9') {
+                    mostrarMensaje("El teléfono solo debe contener números.");
+                    return;
+                }
+            }
             LocalDate fechaNacimiento = datePickerFechaNacDuenio.getValue();
 
             if (rut.isEmpty() || nombre.isEmpty() || telTexto.isEmpty() || fechaNacimiento == null) {
@@ -146,6 +174,7 @@ public class ConsolaController {
             mostrarMensaje(ex.getMessage());
         }
     }
+    
     @FXML
     private void guardarConsola() {
         try {
@@ -164,8 +193,25 @@ public class ConsolaController {
             Consola c = null;
             String codigo = textFieldCodigo.getText();
             String marca = textFieldMarca.getText();
+
             String anioFab = textFieldAnioFab.getText();
+            if (anioFab.trim().isEmpty()) {
+                mostrarMensaje("Debe de ingresar el año de fabricación de la consola");
+                return;
+            }
+            int anio = Integer.parseInt(anioFab);
+            if (anio <= 1970 || anio >2027) {
+                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970 y tambien el año de fabricacion no puede ser mayor a 2026");
+                return;
+            }
+
             String modelo = textFieldModelo.getText();
+            modelo = modelo.trim();
+            if (!modelo.equalsIgnoreCase("Nuevo") && !modelo.equalsIgnoreCase("Antiguo")) {
+                mostrarMensaje("El modelo solo puede ser Nuevo o Antiguo");
+                return;
+            }
+
             LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
             String nombreConsola = textFieldNombreConsola.getText();
             String estadoConsola = comboBoxEstadoConsola.getValue();
@@ -180,6 +226,10 @@ public class ConsolaController {
                 }
             } else if ("Mesa".equals(tipoConsola)) {
                 int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
+                if (cantidadControles <= 0) {
+                    mostrarMensaje("Debe de ingresar la cantidad de controles");
+                    return;
+                }
                 boolean lectorDisco = checkBoxLectorDisco.isSelected();
                 c = new Mesa(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco, rutDuenio);
             } else if ("Anclada Piso".equals(tipoConsola)) {
@@ -193,10 +243,10 @@ public class ConsolaController {
                     cargarTabla();
                     mostrarMensaje("Consola agregada!");
                 } else {
-                    mostrarMensaje("No se pudo agregar la consola (verifique el límite por dueño o código duplicado).");
+                    mostrarMensaje("No se pudo agregar la consola");
                 }
             } catch (SQLException ex) {
-                mostrarMensaje("Error de base de datos: " + ex.getMessage());
+                mostrarMensaje("Error en la base de datos: " + ex.getMessage());
             }
         } catch (NumberFormatException ex) {
             mostrarMensaje("Debe escribir números en campos numéricos");
@@ -216,15 +266,31 @@ public class ConsolaController {
 
             LocalDate fechaUltimaMantencion = datePickerFechaUltimaMantencion.getValue();
             if (fechaUltimaMantencion == null) {
-                mostrarMensaje("Debe seleccionar la fecha de última mantención");
+                mostrarMensaje("Debe de seleccionar la fecha de la última mantencion de la consola");
                 return;
             }
 
             Consola c = null;
             String codigo = textFieldCodigo.getText();
             String marca = textFieldMarca.getText();
-            String anioFab = String.valueOf(Integer.parseInt(textFieldAnioFab.getText()));
-            String modelo = textFieldModelo.getText();
+
+            String anioFab = textFieldAnioFab.getText();
+            if (anioFab.trim().isEmpty()) {
+                mostrarMensaje("Debe de ingresar el año de fabricacion de la consola");
+                return;
+            }
+            int anio = Integer.parseInt(anioFab);
+            if (anio <= 1970 || anio >2027) {
+                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970 y tambien el año de fabricacion no puede ser mayor a 2026");
+                return;
+            }
+
+            String modelo = textFieldModelo.getText().trim();
+            if (!modelo.equalsIgnoreCase("Nuevo") && !modelo.equalsIgnoreCase("Antiguo")) {
+                mostrarMensaje("El modelo de la consola solo puede ser Nuevo o Antiguo");
+                return;
+            }
+
             String nombreConsola = textFieldNombreConsola.getText();
             String estadoConsola = comboBoxEstadoConsola.getValue();
             String rutDuenio = textFieldRutDuenioConsola.getText().trim();
@@ -239,6 +305,10 @@ public class ConsolaController {
                 }
             } else if ("Mesa".equals(tipoConsola)) {
                 int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
+                if (cantidadControles <= 0) {
+                    mostrarMensaje("Debe de ingresar la cantidad de controles");
+                    return;
+                }
                 boolean lectorDisco = checkBoxLectorDisco.isSelected();
                 c = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco, rutDuenio);
             } else if ("Anclada Piso".equals(tipoConsola)) {
@@ -254,7 +324,7 @@ public class ConsolaController {
             if (resp) {
                 limpiar();
                 cargarTabla();
-                mostrarMensaje("Consola agregada!");
+                mostrarMensaje("Consola modificada correctamente!");
                 buttonModificar.setDisable(true);
                 buttonGuardar.setDisable(false);
             } else {
@@ -271,7 +341,7 @@ public class ConsolaController {
         try {
             Consola c = tableViewConsolas.getSelectionModel().getSelectedItem();
             if (c == null) {
-                mostrarMensaje("Debe seleccionar una Consola de la tabla.");
+                mostrarMensaje("Debe seleccionar una consola de la tabla");
                 return;
             }
             int id = c.getIdConsola();
@@ -279,7 +349,7 @@ public class ConsolaController {
             if (resp) {
                 limpiar();
                 cargarTabla();
-                mostrarMensaje("Consola agregada!");
+                mostrarMensaje("Consola eliminada!");
             }else{
                 mostrarMensaje("Consola no encontrada");
             }
@@ -294,32 +364,29 @@ public class ConsolaController {
             String rut = textFieldRutDuenioConsola.getText().trim();
             if (rut.isEmpty()) {
                 cargarTabla();
-                mostrarMensaje("Mostrando todas las consolas. Ingrese un RUT para filtrar.");
+                mostrarMensaje("Mostrando todas las consolas!, Ingrese un RUT para buscar las consolas");
                 return;
             }
 
             ArrayList<Consola> encontradas = new PlayNowRepository().obtenerConsolasPorRut(rut);
 
             if (encontradas.isEmpty()) {
-                mostrarMensaje("No se encontraron consolas para el RUT " + rut);
+                mostrarMensaje("No se encontraron consolas para el rut que indico");
                 return;
             }
-
-            // Muestra en el TableView todas las consolas del dueño (1 a 3)
             tableViewConsolas.setItems(FXCollections.observableArrayList(encontradas));
             tableViewConsolas.refresh();
-
-            // Carga la primera en el formulario y habilita Modificar
             cargarConsolaEnFormulario(encontradas.get(0));
             buttonModificar.setDisable(false);
             buttonGuardar.setDisable(true);
-            mostrarMensaje("Se encontraron " + encontradas.size() + " consola(s) para el RUT " + rut + ".");
+            mostrarMensaje("Se encontraron " + encontradas.size() + " consola(s) para el rut " + rut + ".");
         } catch (Exception ex) {
             ex.printStackTrace();
             mostrarMensaje("Error al buscar: " + ex.getMessage());
         }
     }
 
+    @FXML
     private void cargarConsolaEnFormulario(Consola c) {
         textFieldRutDuenioConsola.setText(c.getRutDuenioConsola());
         textFieldCodigo.setText(c.getCodigoFabrica());
@@ -328,9 +395,7 @@ public class ConsolaController {
         textFieldModelo.setText(c.getModelo());
         textFieldNombreConsola.setText(c.getNombreConsola());
         comboBoxEstadoConsola.setValue(c.getEstadoConsola());
-        datePickerFechaUltimaMantencion.setValue(
-                c.getFecha_ultima_mantencion() != null ? c.getFecha_ultima_mantencion().toLocalDate() : null
-        );
+        datePickerFechaUltimaMantencion.setValue(c.getFecha_ultima_mantencion() != null ? c.getFecha_ultima_mantencion().toLocalDate() : null);
 
         if (c instanceof Portatil p) {
             comboBoxTipo.setValue("Portatil");
@@ -356,6 +421,7 @@ public class ConsolaController {
         }
     }
 
+    @FXML
     public void limpiar() {
         if (textFieldId != null) {
             textFieldId.clear();
@@ -379,6 +445,7 @@ public class ConsolaController {
         textFieldRutDuenioConsola.clear();
     }
 
+    @FXML
     public void limpiarDuenio() {
         textFieldNombreDuenio.setText("");
         textFieldRutDuenio.setText("");
@@ -386,58 +453,145 @@ public class ConsolaController {
         datePickerFechaNacDuenio.setValue(null);
     }
 
+    @FXML
     public void cargarTabla() {
+        tableColumnId.setCellValueFactory(new PropertyValueFactory<>("idConsola"));
+        tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoFabrica"));
+        tableColumnTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        tableColumnCostoMantencion.setCellValueFactory(new PropertyValueFactory<>("costo"));
+        tableColumnAnioFab.setCellValueFactory(new PropertyValueFactory<>("anioFabricacion"));
+        tableColumnCantidadControles.setCellValueFactory(new PropertyValueFactory<>("cantidadControles"));
+        tableColumnFecUltMant.setCellValueFactory(new PropertyValueFactory<>("fecha_ultima_mantencion"));
+        tableColumnEstadoBateria.setCellValueFactory(new PropertyValueFactory<>("estadoBateria"));
+        tableColumnEstadoConsola.setCellValueFactory(new PropertyValueFactory<>("estadoConsola"));
+        tableColumnEstadoControles.setCellValueFactory(new PropertyValueFactory<>("estadoControles"));
+        tableColumnEstadoPantalla.setCellValueFactory(new PropertyValueFactory<>("estadoPantalla"));
+        tableColumnNombreConsola.setCellValueFactory(new PropertyValueFactory<>("nombreConsola"));
+        tableColumnRutDuenioConsola.setCellValueFactory(new PropertyValueFactory<>("rutDuenioConsola"));
+        tableColumnSeConectaTv.setCellValueFactory(new PropertyValueFactory<>("seConectaTv"));
+        tableColumnTieneLecDisco.setCellValueFactory(new PropertyValueFactory<>("lectorDisco"));
+        ObservableList<Consola> c = null;
         try {
-            tableColumnId.setCellValueFactory(new PropertyValueFactory<>("idConsola"));
-            tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoFabrica"));
-            tableColumnTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-            tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
-            tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-            tableColumnCostoMantencion.setCellValueFactory(new PropertyValueFactory<>("costo"));
-            tableColumnAnioFab.setCellValueFactory(new PropertyValueFactory<>("anioFabricacion"));
-            tableColumnCantidadControles.setCellValueFactory(new PropertyValueFactory<>("cantidadControles"));
-            tableColumnFecUltMant.setCellValueFactory(new PropertyValueFactory<>("fecha_ultima_mantencion"));
-            tableColumnEstadoBateria.setCellValueFactory(new PropertyValueFactory<>("estadoBateria"));
-            tableColumnEstadoConsola.setCellValueFactory(new PropertyValueFactory<>("estadoConsola"));
-            tableColumnEstadoControles.setCellValueFactory(new PropertyValueFactory<>("estadoControles"));
-            tableColumnEstadoPantalla.setCellValueFactory(new PropertyValueFactory<>("estadoPantalla"));
-            tableColumnNombreConsola.setCellValueFactory(new PropertyValueFactory<>("nombreConsola"));
-            tableColumnRutDuenioConsola.setCellValueFactory(new PropertyValueFactory<>("rutDuenioConsola"));
-            tableColumnSeConectaTv.setCellValueFactory(new PropertyValueFactory<>("seConectaTv"));
-            tableColumnTieneLecDisco.setCellValueFactory(new PropertyValueFactory<>("lectorDisco"));
-
-            ObservableList<Consola> c = FXCollections.observableArrayList(new PlayNowRepository().obtenerConsolas());
-            tableViewConsolas.setItems(c);
-            tableViewConsolas.refresh();
+            c = FXCollections.observableArrayList(new PlayNowRepository().obtenerConsolas());
         } catch (Exception ex) {
             ex.printStackTrace();
             mostrarMensaje("Error al cargar tabla: " + ex.getMessage());
         }
+        tableViewConsolas.setItems(c);
+        tableViewConsolas.refresh();
     }
 
+    @FXML
     public void mostrarMensaje(String mensaje) {
         labelMensaje.setText(mensaje);
     }
 
+    @FXML
     public void habilitarCamposPortatil(boolean habilitar) {
         textFieldEstadoBateria.setDisable(!habilitar);
         textFieldEstadoPantalla.setDisable(!habilitar);
         checkBoxSeConcetaTv.setDisable(!habilitar);
     }
 
+    @FXML
     public void habilitarCamposMesa(boolean habilitar) {
         textFieldCantidadControles.setDisable(!habilitar);
         checkBoxLectorDisco.setDisable(!habilitar);
     }
 
+    @FXML
     public void habilitarCamposAnPiso(boolean habilitar) {
         textFieldEstadoControles.setDisable(!habilitar);
     }
 
+    @FXML
     public void habilitarCamposDuenio(boolean duenio) {
         textFieldTelefonoDuenio.setDisable(!duenio);
         textFieldRutDuenio.setDisable(!duenio);
         textFieldNombreDuenio.setDisable(!duenio);
         datePickerFechaNacDuenio.setDisable(!duenio);
+    }
+
+    @FXML
+    private void listarTodasConsolas() {
+        limpiar();
+        cargarTabla();
+    }
+
+    @FXML
+    private void configurarEstilosTabla() {
+        //colores de las filas de la tabla segun el estado de la consola
+        tableViewConsolas.setRowFactory(tv -> new TableRow<Consola>() {
+            @Override
+            protected void updateItem(Consola consola, boolean empty) {
+                super.updateItem(consola, empty);
+                if (empty || consola == null) {
+                    setStyle("");
+                    return;
+                }
+
+                String estado = consola.getEstadoConsola();
+                if (estado == null) {
+                    setStyle("");
+                    return;
+                }
+
+                switch (estado.trim()) {
+                    case "Recibido":
+                        setStyle("-fx-background-color: #E3F2FD;");
+                        break;
+                    case "En Revisión":
+                        setStyle("-fx-background-color: #F3E5F5;");
+                        break;
+                    case "En Mantenimiento":
+                        setStyle("-fx-background-color: #FFF3E0;");
+                        break;
+                    case "Mantenimiento Completo":
+                        setStyle("-fx-background-color: #E0F7FA;");
+                        break;
+                    case "Obsoleto":
+                        setStyle("-fx-background-color: #FFEBEE;");
+                        break;
+                    case "Reparable":
+                        setStyle("-fx-background-color: #FBE9E7;");
+                        break;
+                    case "Reparado":
+                        setStyle("-fx-background-color: #E8F5E9;");
+                        break;
+                    case "En Funcionamiento":
+                        setStyle("-fx-background-color: #F1F8E9;");
+                        break;
+                    case "Activo":
+                        setStyle("-fx-background-color: #E8EAF6;");
+                        break;
+                    default:
+                        setStyle("");
+                        break;
+                }
+            }
+        });
+
+        //destacamos el estado obsoleto con fuente roja
+        tableColumnEstadoConsola.setCellFactory(col ->
+                new TableCell<Consola, String>() {
+                    @Override
+                    protected void updateItem(String estado, boolean empty) {
+                        super.updateItem(estado, empty);
+                        if (empty || estado == null) {
+                            setText(null);
+                            setStyle("");
+                            return;
+                        }
+
+                        setText(estado);
+                        if ("Obsoleto".equalsIgnoreCase(estado.trim())) {
+                            setStyle("-fx-text-fill: #D32F2F;" + "-fx-font-weight: bold;");
+                        } else {
+                            setStyle("");
+                        }
+                    }
+                });
     }
 }

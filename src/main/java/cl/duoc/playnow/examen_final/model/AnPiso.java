@@ -4,10 +4,6 @@ import java.time.LocalDate;
 import java.util.Date;
 
 public class AnPiso extends Consola implements CostoMantencion {
-    /**
-     * Consola anclada al piso gestionada por el local. Participa en el servicio de mantencion.
-     * Costo de mantencion: base $100.000.
-     */
         private static final double COSTO_BASE = 100000;
 
         private String estadoControles;
@@ -35,13 +31,13 @@ public class AnPiso extends Consola implements CostoMantencion {
     }
 
     @Override
-        public double calcularCosto() {
-        return COSTO_BASE;
-        }
+    public double calcularCosto() {
+        return aplicarDescuentoPorCantidad(COSTO_BASE);
+    }
 
-        @Override
-        public String getTipo() {
-            return "Anclada al piso";
+    @Override
+    public String getTipo() {
+            return "Anclada piso";
         }
 
     @Override

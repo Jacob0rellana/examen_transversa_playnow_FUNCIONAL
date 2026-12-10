@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class PlayNowRepository {
-    /* ↓ Inicio de tu código ↓ */
     private Connection coneLocal;
 
     public PlayNowRepository(){
@@ -37,9 +36,7 @@ public class PlayNowRepository {
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return resp;
     }
@@ -49,13 +46,13 @@ public class PlayNowRepository {
         try {
             coneLocal = new Conexion().getCone();
 
-            // 1. Validar que la consola traiga un RUT
+            //calidar que la consola contenga un rut asociado
             if (c.getRutDuenioConsola() == null || c.getRutDuenioConsola().isBlank()) {
                 throw new SQLException("Debe ingresar o seleccionar el RUT del dueño.");
             }
             String rutLimpio = c.getRutDuenioConsola().trim();
 
-            // 2. Consultar si el RUT existe en la tabla duenio
+            //consultamos si el RUT existe en la tabla duenio en la base de datos
             String sqlRutDuenio = "SELECT rut FROM duenio WHERE rut = ?";
             try (PreparedStatement psRut = coneLocal.prepareStatement(sqlRutDuenio)) {
                 psRut.setString(1, rutLimpio);
@@ -66,18 +63,7 @@ public class PlayNowRepository {
                 }
             }
 
-            // 3. Restringir máximo 3 consolas por RUT de dueño
-            String sqlConteo = "SELECT COUNT(*) AS total FROM consola WHERE rutDuenio = ?";
-            try (PreparedStatement psConteo = coneLocal.prepareStatement(sqlConteo)) {
-                psConteo.setString(1, rutLimpio);
-                try (ResultSet rsConteo = psConteo.executeQuery()) {
-                    if (rsConteo.next() && rsConteo.getInt("total") >= 3) {
-                        throw new SQLException("Error: No se puede ingresar mas de 3 consolas.");
-                    }
-                }
-            }
-
-            // 4. Ejecutar el INSERT con todas las columnas de consola
+            //ejecutamos el INSERT con todas las columnas de consola
             String sqlInsert = """
             INSERT INTO consola (
                 nombre,
@@ -101,7 +87,7 @@ public class PlayNowRepository {
             """;
 
             try (PreparedStatement psInsert = coneLocal.prepareStatement(sqlInsert)) {
-                // Campos obligatorios comunes (NOT NULL)
+                //campos obligatorios comunes que cada consola tiene (NOT NULL)
                 psInsert.setString(1, c.getNombreConsola());
                 psInsert.setString(2, c.getTipo());
                 psInsert.setString(3, c.getCodigoFabrica());
@@ -111,7 +97,7 @@ public class PlayNowRepository {
                 psInsert.setDate(7, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate()));
                 psInsert.setString(8, c.getEstadoConsola());
 
-                // Inicializar los campos opcionales (NULL) por defecto
+                //inicializamos los campos opcionales (NULL) por defecto
                 psInsert.setNull(9, java.sql.Types.INTEGER);
                 psInsert.setNull(10, java.sql.Types.BOOLEAN);
                 psInsert.setNull(11, java.sql.Types.VARCHAR);
@@ -119,7 +105,7 @@ public class PlayNowRepository {
                 psInsert.setNull(13, java.sql.Types.BOOLEAN);
                 psInsert.setNull(14, java.sql.Types.VARCHAR);
 
-                // Rellenar solo los atributos según la subclase
+                //completamos los campos segun el tipo de consola
                 if (c instanceof AnPiso p) {
                     psInsert.setString(14, p.getEstadoControles());
                 } else if (c instanceof Portatil po) {
@@ -137,9 +123,7 @@ public class PlayNowRepository {
                 resp = psInsert.executeUpdate() > 0;
             }
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return resp;
     }
@@ -168,7 +152,7 @@ public class PlayNowRepository {
 
             PreparedStatement ps = coneLocal.prepareStatement(sql);
 
-            // Campos comunes de Consola
+            //campos comunes de Consola
             ps.setString(1, c.getNombreConsola());
             ps.setString(3, c.getMarca());
             ps.setInt(4, c.getAnioFabricacion());
@@ -176,36 +160,35 @@ public class PlayNowRepository {
             ps.setDate(6, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate()));
             ps.setString(7, c.getEstadoConsola());
 
-            // Campos específicos según el tipo de consola
+            //campos específicos según el tipo de consola
             if (c instanceof Portatil p) {
                 ps.setString(2, "Portatil");
-                ps.setNull(8, Types.INTEGER);                    // cantidadControles
-                ps.setNull(9, Types.BOOLEAN);                    // tieneLector de disco
-                ps.setString(10, p.getEstadoBateria());          // estadoBateria de consola portatil
-                ps.setString(11, p.getEstadoPantalla());         // estadoPantalla de consola portatil
-                ps.setBoolean(12, p.isSeConectaTv());            // conectableTv
-                ps.setNull(13, Types.VARCHAR);                   // estadoControlesConsPiso
+                ps.setNull(8, Types.INTEGER);                    //cantidad de controles
+                ps.setNull(9, Types.BOOLEAN);                    //tiene lector de disco
+                ps.setString(10, p.getEstadoBateria());          //estado bateria de consola portatil
+                ps.setString(11, p.getEstadoPantalla());         //estado pantalla de consola portatil
+                ps.setBoolean(12, p.isSeConectaTv());            //conectable a Tv
+                ps.setNull(13, Types.VARCHAR);                   //estado controles consola piso
             } else if (c instanceof Mesa m) {
                 ps.setString(2, "Mesa");
-                ps.setInt(8, m.getCantidadControles());          // cantidadControles
-                ps.setBoolean(9, m.isLectorDisco());             // tieneLector de disco
-                ps.setNull(10, Types.VARCHAR);                   // estadoBateria de consola portatil
-                ps.setNull(11, Types.VARCHAR);                   // estadoPantalla de consola portatil
-                ps.setNull(12, Types.BOOLEAN);                   // conectableTv
-                ps.setNull(13, Types.VARCHAR);                   // estadoControlesConsPiso
+                ps.setInt(8, m.getCantidadControles());
+                ps.setBoolean(9, m.isLectorDisco());
+                ps.setNull(10, Types.VARCHAR);
+                ps.setNull(11, Types.VARCHAR);
+                ps.setNull(12, Types.BOOLEAN);
+                ps.setNull(13, Types.VARCHAR);
             } else if (c instanceof AnPiso ap) {
                 ps.setString(2, "Anclada Piso");
-                ps.setNull(8, Types.INTEGER);                    // cantidadControles
-                ps.setNull(9, Types.BOOLEAN);                    // tieneLector de disco
-                ps.setNull(10, Types.VARCHAR);                   // estadoBateria de consola portatil
-                ps.setNull(11, Types.VARCHAR);                   // estadoPantalla de consola portatil
-                ps.setNull(12, Types.BOOLEAN);                   // conectableTv
-                ps.setString(13, ap.getEstadoControles());       // estadoControlesConsPiso
+                ps.setNull(8, Types.INTEGER);
+                ps.setNull(9, Types.BOOLEAN);
+                ps.setNull(10, Types.VARCHAR);
+                ps.setNull(11, Types.VARCHAR);
+                ps.setNull(12, Types.BOOLEAN);
+                ps.setString(13, ap.getEstadoControles());
             } else {
                 return false;
             }
-
-            // Clave única para identificar qué consola actualizar
+            //clave única para identificar qué consola queremos modificar
             ps.setString(14, c.getCodigoFabrica());
 
             int i = ps.executeUpdate();
@@ -215,9 +198,7 @@ public class PlayNowRepository {
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return resp;
     }
@@ -238,11 +219,22 @@ public class PlayNowRepository {
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return resp;
+    }
+
+    private int contarConsolasPorRut(String rut) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM consola WHERE rutDuenio = ?";
+        try (PreparedStatement ps = coneLocal.prepareStatement(sql)) {
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        return 0;
     }
 
     public ArrayList<Consola> obtenerConsolas() throws SQLException {
@@ -276,33 +268,29 @@ public class PlayNowRepository {
                     boolean seConectaTv = rs.getBoolean("conectableTv");
                     String estadoBateria = rs.getString("estadoBateria_portatil");
                     String estadoPantalla = rs.getString("estadoPantalla_portatil");
-                    c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rutDuenio, seConectaTv, estadoBateria, estadoPantalla);
-
+                    c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rutDuenio, seConectaTv, estadoBateria, estadoPantalla);
                 } else if ("Mesa".equalsIgnoreCase(tipoLimpio)) {
                     int cantidadControles = rs.getInt("cantidadControles");
                     boolean lectorDisco = rs.getBoolean("tieneLector_disco");
-                    c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rutDuenio, cantidadControles, lectorDisco);
-
-                } else if ("Anclada Piso".equalsIgnoreCase(tipoLimpio)
-                        || "AnPiso".equalsIgnoreCase(tipoLimpio)
-                        || "Anclada al Piso".equalsIgnoreCase(tipoLimpio)) {
+                    c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rutDuenio, cantidadControles, lectorDisco);
+                } else if ("Anclada Piso".equalsIgnoreCase(tipoLimpio) || "AnPiso".equalsIgnoreCase(tipoLimpio) || "Anclada al Piso".equalsIgnoreCase(tipoLimpio)) {
                     String estadoControles = rs.getString("estadoControlesConsPiso");
-                    c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rutDuenio, estadoControles);
+                    c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rutDuenio, estadoControles);
                 } else {
-                    System.err.println("TIPO NO RECONOCIDO EN BD: [" + tipo + "]");
+                    System.err.println("a ocurrido un error");
                 }
 
                 if (c != null) {
+                    int cantidad = contarConsolasPorRut(
+                            c.getRutDuenioConsola()
+                    );
+                    c.setTieneDescuento(cantidad >= 3);
+
                     consolas.add(c);
                 }
             }
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return consolas;
     }
@@ -316,6 +304,7 @@ public class PlayNowRepository {
             ps.setString(1, rutDuenio.trim());
             ResultSet rs = ps.executeQuery();
 
+            int cantidad = contarConsolasPorRut(rutDuenio);
             while (rs.next()) {
                 int idConsola = rs.getInt("idConsola");
                 String nombre = rs.getString("nombre");
@@ -335,31 +324,24 @@ public class PlayNowRepository {
                     boolean seConectaTv = rs.getBoolean("conectableTv");
                     String estadoBateria = rs.getString("estadoBateria_portatil");
                     String estadoPantalla = rs.getString("estadoPantalla_portatil");
-                    c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rut, seConectaTv, estadoBateria, estadoPantalla);
-
+                    c = new Portatil(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rut, seConectaTv, estadoBateria, estadoPantalla);
                 } else if ("Mesa".equalsIgnoreCase(tipo)) {
                     int cantidadControles = rs.getInt("cantidadControles");
                     boolean lectorDisco = rs.getBoolean("tieneLector_disco");
-                    c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rut, cantidadControles, lectorDisco);
-
+                    c = new Mesa(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rut, cantidadControles, lectorDisco);
                 } else if ("Anclada Piso".equalsIgnoreCase(tipo) || "AnPiso".equalsIgnoreCase(tipo)) {
                     String estadoControles = rs.getString("estadoControlesConsPiso");
-                    c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion,
-                            nombre, estadoConsola, rut, estadoControles);
+                    c = new AnPiso(idConsola, codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombre, estadoConsola, rut, estadoControles);
                 }
 
                 if (c != null) {
+                    c.setTieneDescuento(cantidad >= 3);
                     consolas.add(c);
                 }
             }
         } finally {
-            if (coneLocal != null) {
-                coneLocal.close();
-            }
+            coneLocal.close();
         }
         return consolas;
     }
-
 }

@@ -1,17 +1,15 @@
 package cl.duoc.playnow.examen_final.model;
 
 import java.time.LocalDate;
-
     /**
      * Representa a cualquier dueño de una consola registrada por el local.
      */
+
     public class Duenio{
         protected String rut;
         protected String nombreCompleto;
         protected int telefono;
         protected LocalDate fecha_nacimiento;
-
-
         /**
          * Constructor sin parámetros, requerido para reconstruir objetos.
          */

@@ -1,7 +1,6 @@
 package cl.duoc.playnow.examen_final.model;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 /**
  * Consola de mesa gestionada por el local. Participa en el servicio de mantencion.
@@ -50,10 +49,11 @@ public class Mesa extends Consola implements CostoMantencion {
 
     @Override
     public double calcularCosto() {
+        double costoBase = COSTO_BASE;
         if (lectorDisco) {
-            return COSTO_BASE + COSTO_ANIADIDO_POR_L_DISCO;
+            costoBase += COSTO_ANIADIDO_POR_L_DISCO;
         }
-        return COSTO_BASE;
+        return aplicarDescuentoPorCantidad(costoBase);
     }
 
     @Override

@@ -48,10 +48,13 @@ public class Portatil extends Consola implements CostoMantencion{
 
     @Override
     public double calcularCosto() {
+        double costoBase = COSTO_BASE;
+
         if (seConectaTv) {
-            return COSTO_BASE + COSTO_ANIADIDO_POR_C_TV;
+            costoBase += COSTO_ANIADIDO_POR_C_TV;
         }
-        return COSTO_BASE;
+
+        return aplicarDescuentoPorCantidad(costoBase);
     }
 
     @Override
