@@ -60,7 +60,7 @@ public class ConsolaController {
     public TableColumn<Consola, String> tableColumnEstadoPantalla;
     public TableColumn<Consola, Integer> tableColumnCantidadControles;
     public TableColumn<Consola, String> tableColumnEstadoControles;
-    public TableColumn<Consola, Integer> tableColumnCostoMantencion;
+    public TableColumn<Consola, Number> tableColumnCostoMantencion;
     public DatePicker datePickerFechaUltimaMantencion;
     public Label labelFechaUltimaMantencion;
     public Label labelEstadoConsola;
@@ -163,7 +163,7 @@ public class ConsolaController {
 
             if (resp) {
                 limpiarDuenio();
-                textFieldRutDuenioConsola.setText(rut); // Pasa el mismo RUT al campo de consola
+                textFieldRutDuenioConsola.setText(rut); //conseguimos el mismo rut que hay dentro del campo de consolas
                 mostrarMensaje("Dueño agregado!");
             } else {
                 mostrarMensaje("Dueño no agregado.");
@@ -174,12 +174,59 @@ public class ConsolaController {
             mostrarMensaje(ex.getMessage());
         }
     }
-    
+
+    private boolean validarCodigo(String codigo, String tipo) {
+        //llamamos al codigo y lo transformamos en mayusculas
+        codigo = codigo.toUpperCase();
+        //si es de tipo mesa o portatil el codigo hace la siguiente validacion
+        if (tipo.equals("Mesa") || tipo.equals("Portatil")) {
+            //si la longitud/largo del codigo es distinto a 7 retorna falso
+            if (codigo.length() != 7) {
+                return false;
+            }
+            //si el codigo no empieza por letras en la posicion 0 y 1 retorna falso
+            if (!Character.isLetter(codigo.charAt(0)) ||
+                    !Character.isLetter(codigo.charAt(1))) {
+                return false;
+            }
+            //creamos una variable i que vale 2, si esta es menor a 7 se le va sumando a i para recorrer la longitud del codigo
+            for (int i = 2; i < 7; i++) {
+                //si el codigo tiene numeros en la posicion i este retorna falso
+                if (!Character.isDigit(codigo.charAt(i))) {
+                    return false;
+                }
+            }
+            //si es una consola de tipo anclada al piso
+        } else if (tipo.equals("Anclada Piso")) {
+            if (codigo.length() != 7) {
+                return false;
+            }
+            //recorremos el largo del codigo
+            for (int i = 0; i < 4; i++) {
+                //si no hay letras en las posiciones 0 a 4 este retorna falso
+                if (!Character.isLetter(codigo.charAt(i))) {
+                    return false;
+                }
+            }
+            for (int i = 4; i < 7; i++) {
+                //si no hay numeros desde la posicion 4 a 7 este retorna falso
+                if (!Character.isDigit(codigo.charAt(i))) {
+                    return false;
+                }
+            }
+            //si no se cumple nada retornamos falso
+        } else {
+            return false;
+        }
+        //si se cumple alguna de las restricciones se retorna verdadero
+        return true;
+    }
+
     @FXML
     private void guardarConsola() {
         try {
-            String tipoConsola = comboBoxTipo.getValue();
-            if (tipoConsola == null || tipoConsola.isEmpty()) {
+            String tipo = comboBoxTipo.getValue();
+            if (tipo == null || tipo.isEmpty()) {
                 mostrarMensaje("Debe seleccionar el tipo de Consola");
                 return;
             }
@@ -191,7 +238,12 @@ public class ConsolaController {
             }
 
             Consola c = null;
-            String codigo = textFieldCodigo.getText();
+            String codigo = textFieldCodigo.getText().trim();
+            if (!validarCodigo(codigo, tipo)) {
+                mostrarMensaje("El código de fábrica no tiene el formato correcto.");
+                return;
+            }
+
             String marca = textFieldMarca.getText();
 
             String anioFab = textFieldAnioFab.getText();
@@ -200,8 +252,8 @@ public class ConsolaController {
                 return;
             }
             int anio = Integer.parseInt(anioFab);
-            if (anio <= 1970 || anio >2027) {
-                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970 y tambien el año de fabricacion no puede ser mayor a 2026");
+            if (anio <= 1970 ) {
+                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970");
                 return;
             }
 
@@ -216,7 +268,7 @@ public class ConsolaController {
             String nombreConsola = textFieldNombreConsola.getText();
             String estadoConsola = comboBoxEstadoConsola.getValue();
 
-            if ("Portatil".equals(tipoConsola)) {
+            if ("Portatil".equals(tipo)) {
                 boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
                 String estadoBateria = textFieldEstadoBateria.getText();
                 String estadoPantalla = textFieldEstadoPantalla.getText();
@@ -224,7 +276,7 @@ public class ConsolaController {
                 if (checkBoxSeConcetaTv.isSelected()) {
                     ((Portatil) c).calcularCostoMantencion();
                 }
-            } else if ("Mesa".equals(tipoConsola)) {
+            } else if ("Mesa".equals(tipo)) {
                 int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
                 if (cantidadControles <= 0) {
                     mostrarMensaje("Debe de ingresar la cantidad de controles");
@@ -232,7 +284,7 @@ public class ConsolaController {
                 }
                 boolean lectorDisco = checkBoxLectorDisco.isSelected();
                 c = new Mesa(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco, rutDuenio);
-            } else if ("Anclada Piso".equals(tipoConsola)) {
+            } else if ("Anclada Piso".equals(tipo)) {
                 String estadoControles = textFieldEstadoControles.getText();
                 c = new AnPiso(codigo,marca,anioFab,modelo,fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles, rutDuenio);
             }
@@ -258,8 +310,8 @@ public class ConsolaController {
     @FXML
     private void modificarConsola() {
         try {
-            String tipoConsola = comboBoxTipo.getValue();
-            if (tipoConsola == null || tipoConsola.isEmpty()) {
+            String tipo = comboBoxTipo.getValue();
+            if (tipo == null || tipo.isEmpty()) {
                 mostrarMensaje("Debe seleccionar el tipo de Consola");
                 return;
             }
@@ -271,7 +323,11 @@ public class ConsolaController {
             }
 
             Consola c = null;
-            String codigo = textFieldCodigo.getText();
+            String codigo = textFieldCodigo.getText().trim();
+            if (!validarCodigo(codigo, tipo)) {
+                mostrarMensaje("El código de fábrica no tiene el formato correcto.");
+                return;
+            }
             String marca = textFieldMarca.getText();
 
             String anioFab = textFieldAnioFab.getText();
@@ -280,8 +336,8 @@ public class ConsolaController {
                 return;
             }
             int anio = Integer.parseInt(anioFab);
-            if (anio <= 1970 || anio >2027) {
-                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970 y tambien el año de fabricacion no puede ser mayor a 2026");
+            if (anio <= 1970) {
+                mostrarMensaje("El año de fabricación de la consola debe de ser mayor a 1970");
                 return;
             }
 
@@ -295,7 +351,7 @@ public class ConsolaController {
             String estadoConsola = comboBoxEstadoConsola.getValue();
             String rutDuenio = textFieldRutDuenioConsola.getText().trim();
 
-            if ("Portatil".equals(tipoConsola)) {
+            if ("Portatil".equals(tipo)) {
                 boolean seConectaTv = checkBoxSeConcetaTv.isSelected();
                 String estadoBateria = textFieldEstadoBateria.getText();
                 String estadoPantalla = textFieldEstadoPantalla.getText();
@@ -303,7 +359,7 @@ public class ConsolaController {
                 if (seConectaTv) {
                     ((Portatil) c).calcularCostoMantencion();
                 }
-            } else if ("Mesa".equals(tipoConsola)) {
+            } else if ("Mesa".equals(tipo)) {
                 int cantidadControles = Integer.parseInt(textFieldCantidadControles.getText());
                 if (cantidadControles <= 0) {
                     mostrarMensaje("Debe de ingresar la cantidad de controles");
@@ -311,8 +367,8 @@ public class ConsolaController {
                 }
                 boolean lectorDisco = checkBoxLectorDisco.isSelected();
                 c = new Mesa(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, cantidadControles, lectorDisco, rutDuenio);
-            } else if ("Anclada Piso".equals(tipoConsola)) {
-                String estadoControles = textFieldEstadoControles.getText(); // Revisa que este fx:id coincida con tu FXML
+            } else if ("Anclada Piso".equals(tipo)) {
+                String estadoControles = textFieldEstadoControles.getText();
                 c = new AnPiso(codigo, marca, anioFab, modelo, fechaUltimaMantencion, nombreConsola, estadoConsola, estadoControles, rutDuenio);
             } else {
                 mostrarMensaje("Tipo de consola no válido");

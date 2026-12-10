@@ -2,6 +2,14 @@ CREATE DATABASE playNow;
 
 USE playNow;
 
+CREATE TABLE duenio(
+    idDuenio INT PRIMARY KEY AUTO_INCREMENT,
+    rut VARCHAR(50) UNIQUE NOT NULL,
+    nombreCompleto VARCHAR(50) NOT NULL,
+    telefono INT NOT NULL,
+    fecNac DATE NOT NULL
+);
+
 CREATE TABLE consola(
 	idConsola INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
@@ -19,13 +27,6 @@ CREATE TABLE consola(
     conectableTv BOOLEAN NULL,
     estadoControlesConsPiso VARCHAR(50) NULL,
     rutDuenio VARCHAR(50) NOT NULL,
-    unidadRegistro CHAR NOT NULL
-);
-
-CREATE TABLE duenio(
-    idDuenio INT PRIMARY KEY AUTO_INCREMENT,
-    rut VARCHAR(50) UNIQUE NOT NULL,
-    nombreCompleto VARCHAR(50) NOT NULL,
-    telefono INT NOT NULL,
-    fecNac DATE NOT NULL
+    unidadRegistro CHAR NOT NULL,
+    FOREIGN KEY (rutDuenio) REFERENCES duenio(rut)
 );

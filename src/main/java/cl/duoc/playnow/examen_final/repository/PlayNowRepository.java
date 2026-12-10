@@ -87,7 +87,7 @@ public class PlayNowRepository {
             """;
 
             try (PreparedStatement psInsert = coneLocal.prepareStatement(sqlInsert)) {
-                //campos obligatorios comunes que cada consola tiene (NOT NULL)
+                //campos obligatorios comunes que cada consola debe tener (NOT NULL)
                 psInsert.setString(1, c.getNombreConsola());
                 psInsert.setString(2, c.getTipo());
                 psInsert.setString(3, c.getCodigoFabrica());
@@ -97,7 +97,7 @@ public class PlayNowRepository {
                 psInsert.setDate(7, java.sql.Date.valueOf(c.getFecha_ultima_mantencion().toLocalDate()));
                 psInsert.setString(8, c.getEstadoConsola());
 
-                //inicializamos los campos opcionales (NULL) por defecto
+                //inicializamos los campos opcionales que solo se usan en los tipos de consola (NULL) por defecto
                 psInsert.setNull(9, java.sql.Types.INTEGER);
                 psInsert.setNull(10, java.sql.Types.BOOLEAN);
                 psInsert.setNull(11, java.sql.Types.VARCHAR);
@@ -117,7 +117,7 @@ public class PlayNowRepository {
                     psInsert.setBoolean(10, m.isLectorDisco());
                 }
 
-                // Usar el mismo rutLimpio que se validó
+                //usamos el mismo rut que acabamos de limpiar y validar
                 psInsert.setString(15, rutLimpio);
 
                 resp = psInsert.executeUpdate() > 0;
@@ -152,7 +152,7 @@ public class PlayNowRepository {
 
             PreparedStatement ps = coneLocal.prepareStatement(sql);
 
-            //campos comunes de Consola
+            //campos comunes de consola que son usados por todos los diferentes tipos de consola
             ps.setString(1, c.getNombreConsola());
             ps.setString(3, c.getMarca());
             ps.setInt(4, c.getAnioFabricacion());
